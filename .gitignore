@@ -19,3 +19,20 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Systémové súbory (Windows, macOS, Linux)
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+._*
+*~
+
+# Súbory editorov a vývojových prostredí
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
