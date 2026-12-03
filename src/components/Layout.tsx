@@ -33,6 +33,9 @@ export function Layout() {
   }, []);
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#obsah">
+        Preskočiť na obsah
+      </a>
       <header className={`topbar ${anonymous ? "anonymous" : ""}`}>
         <div className="topbar-inner">
           <button
@@ -204,7 +207,7 @@ export function Layout() {
           </button>
         </div>
       )}
-      <main>
+      <main id="obsah" tabIndex={-1}>
         <Outlet />
       </main>
       <footer>

@@ -2033,3 +2033,21 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* Odkaz „Preskočiť na obsah“ – viditeľný až pri ovládaní klávesnicou (Tab) */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  transform: translateY(-150%);
+  border-radius: 10px;
+  background: #1c1c1e;
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}

@@ -36,3 +36,9 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *.sublime-workspace
+
+# Pomocné súbory Figma Make (nie sú súčasťou zdrojového kódu)
+.figma/
+.mise.toml
+.gitattributes
+pnpm-lock.yaml
