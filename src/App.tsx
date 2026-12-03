@@ -1,50 +1,18 @@
-import { createContext, useContext, useMemo, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { KonstaProvider } from "konsta/react";
+import { AppStateProvider } from "./state/AppState";
 import { Layout } from "./components/Layout";
-import {
-  ApplicationPage,
-  AttachmentsPage,
-  CallDetailPage,
-  CallsPage,
-  DataPage,
-  EmptyApplicationPage,
-  LoginPage,
-  OverviewPage,
-  SchoolsPage,
-  StatusPage,
-  SummaryPage,
-} from "./pages/Pages";
-
-export type School = { id: number; name: string; city: string; country: string };
-export type UploadedDocument = { name: string; size: string };
-
-type AppState = {
-  loggedIn: boolean;
-  setLoggedIn: (value: boolean) => void;
-  applicationStarted: boolean;
-  setApplicationStarted: (value: boolean) => void;
-  submitted: boolean;
-  setSubmitted: (value: boolean) => void;
-  schools: School[];
-  setSchools: React.Dispatch<React.SetStateAction<School[]>>;
-  dataComplete: boolean;
-  setDataComplete: (value: boolean) => void;
-  documents: Record<string, UploadedDocument>;
-  setDocuments: React.Dispatch<React.SetStateAction<Record<string, UploadedDocument>>>;
-  notifications: number;
-  setNotifications: (value: number) => void;
-  newCall: boolean;
-  setNewCall: (value: boolean) => void;
-};
-
-const StateContext = createContext<AppState | null>(null);
-
-export function useAppState() {
-  const value = useContext(StateContext);
-  if (!value) throw new Error("App state is unavailable");
-  return value;
-}
+import { LoginPage } from "./pages/LoginPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { CallsPage } from "./pages/CallsPage";
+import { CallDetailPage } from "./pages/CallDetailPage";
+import { EmptyApplicationPage } from "./pages/EmptyApplicationPage";
+import { ApplicationPage } from "./pages/ApplicationPage";
+import { SchoolsPage } from "./pages/SchoolsPage";
+import { DataPage } from "./pages/DataPage";
+import { AttachmentsPage } from "./pages/AttachmentsPage";
+import { SummaryPage } from "./pages/SummaryPage";
+import { StatusPage } from "./pages/StatusPage";
 
 function AppRoutes() {
   return (
@@ -70,56 +38,13 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [applicationStarted, setApplicationStarted] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [schools, setSchools] = useState<School[]>([]);
-  const [dataComplete, setDataComplete] = useState(false);
-  const [documents, setDocuments] = useState<Record<string, UploadedDocument>>({
-    cv: { name: "cv.pdf", size: "240 kB" },
-    motivation: { name: "motivacny_list.pdf", size: "180 kB" },
-    transcript: { name: "vypis_znamok.pdf", size: "1,1 MB" },
-    plan: { name: "studijny_plan.pdf", size: "320 kB" },
-  });
-  const [notifications, setNotifications] = useState(1);
-  const [newCall, setNewCall] = useState(false);
-  const value = useMemo(
-    () => ({
-      loggedIn,
-      setLoggedIn,
-      applicationStarted,
-      setApplicationStarted,
-      submitted,
-      setSubmitted,
-      schools,
-      setSchools,
-      dataComplete,
-      setDataComplete,
-      documents,
-      setDocuments,
-      notifications,
-      setNotifications,
-      newCall,
-      setNewCall,
-    }),
-    [
-      loggedIn,
-      applicationStarted,
-      submitted,
-      schools,
-      dataComplete,
-      documents,
-      notifications,
-      newCall,
-    ],
-  );
   return (
     <KonstaProvider theme="ios">
-      <StateContext.Provider value={value}>
+      <AppStateProvider>
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>
-      </StateContext.Provider>
+      </AppStateProvider>
     </KonstaProvider>
   );
 }

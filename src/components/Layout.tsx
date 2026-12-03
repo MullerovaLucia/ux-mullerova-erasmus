@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Icon } from "./UI";
-import { useAppState } from "../App";
+import { Icon } from "./Icon";
+import { useAppState } from "../state/AppState";
 
 export function Layout() {
   const state = useAppState();
