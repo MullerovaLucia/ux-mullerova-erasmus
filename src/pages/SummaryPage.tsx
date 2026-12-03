@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
+import { Block, Button, Card, Checkbox, List, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
+import { useLang } from "../state/Language";
+import { countryEn } from "../data/mockData";
 
 export function SummaryPage() {
   const nav = useNavigate();
+  const { t } = useLang();
   const s = useAppState();
   const [truth, setTruth] = useState(false);
   const [error, setError] = useState(false);
@@ -21,86 +25,116 @@ export function SummaryPage() {
   return (
     <>
       <PageHero
-        back={{ to: "/prihlaska", label: "Späť na prihlášku" }}
-        title="Skontroluj prihlášku pred odoslaním"
+        back={{ to: "/prihlaska", label: t("Späť na prihlášku", "Back to application") }}
+        title={t("Skontroluj prihlášku pred odoslaním", "Review your application before submitting")}
         subtitle={
           <>
-            <span>Erasmus+ študijný pobyt 2027/28</span>
-            <span className="progress-label">Hotové: 3 z 3 častí</span>
+            <span>{t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}</span>
+            <span className="progress-label">{t("Hotové: 3 z 3 častí", "Done: 3 of 3 parts")}</span>
           </>
         }
       />
       <div className="page content summary-layout">
         {error && (
-          <div className="form-error summary-error">
-            <Icon name="info" /> Pred odoslaním musíš potvrdiť pravdivosť údajov.
-          </div>
+          <Block strong inset className="form-error summary-error" role="alert">
+            <Icon name="info" />{" "}
+            {t(
+              "Pred odoslaním musíš potvrdiť pravdivosť údajov.",
+              "Before submitting, you must confirm that your details are true.",
+            )}
+          </Block>
         )}
         <div className="summary-main">
-          <section className="card grouped-list">
+          <List strong inset dividers className="summary-list">
             {[
               [
-                "Výber škôl",
+                t("Výber škôl", "Choosing schools"),
                 s.schools.length
-                  ? s.schools.map((x, i) => `${i + 1}. ${x.name}, ${x.country}`).join(" · ")
+                  ? s.schools
+                      .map((x, i) => `${i + 1}. ${x.name}, ${t(x.country, countryEn[x.country])}`)
+                      .join(" · ")
                   : "1. Universitat Politècnica de València · 2. Universidad de Granada · 3. Universidade do Porto",
                 "/prihlaska/skoly",
               ],
               [
-                "Osobné údaje",
-                "Ema Nováková, FEI, Informatika 3. ročník Bc. · +421 912 345 678 · Angličtina B2",
+                t("Osobné údaje", "Personal details"),
+                t(
+                  "Ema Nováková, FEI, Informatika 3. ročník Bc. · +421 912 345 678 · Angličtina B2",
+                  "Ema Nováková, FEI, Computer Science, Bachelor’s year 3 · +421 912 345 678 · English B2",
+                ),
                 "/prihlaska/udaje",
               ],
               [
-                "Prílohy",
-                `5 z 5 nahraté: životopis, motivačný list, výpis známok, študijný plán, jazykový certifikát`,
+                t("Prílohy", "Attachments"),
+                t(
+                  "5 z 5 nahraté: životopis, motivačný list, výpis známok, študijný plán, jazykový certifikát",
+                  "5 of 5 uploaded: CV, motivation letter, transcript, study plan, language certificate",
+                ),
                 "/prihlaska/prilohy",
               ],
             ].map((row) => (
-              <div className="summary-row" key={row[0]}>
-                <span className="icon-tile green">
-                  <Icon name="check" />
-                </span>
-                <div>
-                  <h2>{row[0]}</h2>
-                  <p>{row[1]}</p>
-                </div>
-                <button onClick={() => nav(row[2])}>Upraviť</button>
-              </div>
+              <ListItem
+                key={row[0]}
+                className="summary-row"
+                media={
+                  <span className="icon-tile green" aria-hidden="true">
+                    <Icon name="check" />
+                  </span>
+                }
+                title={<h2>{row[0]}</h2>}
+                text={row[1]}
+                after={
+                  <Button clear small inline onClick={() => nav(row[2])} aria-label={`${t("Upraviť", "Edit")}: ${row[0]}`}>
+                    {t("Upraviť", "Edit")}
+                  </Button>
+                }
+              />
             ))}
-          </section>
-          <aside className="info-card">
+          </List>
+          <Block strong inset className="info-card">
             <Icon name="info" />
             <p>
-              Zelené cestovanie a špeciálne potreby riešiš neskôr, v časti <b>Pred mobilitou</b>.
+              {t(
+                "Zelené cestovanie a špeciálne potreby riešiš neskôr, v časti",
+                "Green travel and special needs are handled later, in the",
+              )}{" "}
+              <b>{t("Pred mobilitou", "Before mobility")}</b>
+              {t(".", " part.")}
             </p>
-          </aside>
+          </Block>
         </div>
         <aside className="summary-side">
-          <section className="card grant-card">
-            <h2>Odhad grantu</h2>
-            <b>Španielsko (UPV Valencia) – 606 € mesačne</b>
-            <p>Napríklad 5 mesiacov = 3 030 €</p>
-            <p>Podľa sadzieb TUKE na rok 2026/27. Konečná suma závisí od dĺžky pobytu.</p>
-            <a href="#granty">Granty pre študentov</a>
-          </section>
-          <section className="card submit-card">
-            <p>Prihlášku dostane fakultný koordinátor FEI.</p>
-            <label className={`truth-check ${error ? "invalid-check" : ""}`}>
-              <input
-                type="checkbox"
-                checked={truth}
-                onChange={(e) => {
-                  setTruth(e.target.checked);
-                  setError(false);
-                }}
+          <Card className="grant-card" contentWrap={false}>
+            <h2>{t("Odhad grantu", "Grant estimate")}</h2>
+            <b>{t("Španielsko (UPV Valencia) – 606 € mesačne", "Spain (UPV Valencia) – €606 per month")}</b>
+            <p>{t("Napríklad 5 mesiacov = 3 030 €", "For example, 5 months = €3,030")}</p>
+            <p>
+              {t(
+                "Podľa sadzieb TUKE na rok 2026/27. Konečná suma závisí od dĺžky pobytu.",
+                "Based on TUKE rates for 2026/27. The final amount depends on the length of the stay.",
+              )}
+            </p>
+            <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
+          </Card>
+          <Card className="submit-card" contentWrap={false}>
+            <p>{t("Prihlášku dostane fakultný koordinátor FEI.", "Your application goes to the FEI faculty coordinator.")}</p>
+            <List strong inset className={error ? "invalid-check" : ""}>
+              <ListItem
+                label
+                title={<b>{t("Potvrdzujem, že údaje sú pravdivé.", "I confirm that my details are true.")}</b>}
+                media={
+                  <Checkbox
+                    checked={truth}
+                    onChange={(e) => {
+                      setTruth(e.target.checked);
+                      setError(false);
+                    }}
+                  />
+                }
               />
-              <span>
-                <b>Potvrdzujem, že údaje sú pravdivé.</b>
-              </span>
-            </label>
-            <PrimaryButton onClick={submit}>Odoslať prihlášku</PrimaryButton>
-          </section>
+            </List>
+            <PrimaryButton onClick={submit}>{t("Odoslať prihlášku", "Submit application")}</PrimaryButton>
+          </Card>
         </aside>
       </div>
     </>

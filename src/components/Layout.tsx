@@ -1,24 +1,45 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { TukeLogo } from "./TukeLogo";
+import { CroppedPhoto, PhotoEditor, type Crop } from "./PhotoEditor";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Button, List, ListInput, Tabbar, TabbarLink } from "konsta/react";
+import { ButtonListItem } from "./ButtonListItem";
+import { SecondaryButton, TextButton } from "./SecondaryButton";
 import { Icon } from "./Icon";
 import { useAppState } from "../state/AppState";
+import { useLang } from "../state/Language";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 export function Layout() {
+  const { t } = useLang();
   const state = useAppState();
   const navigate = useNavigate();
+  const location = useLocation();
   const [popover, setPopover] = useState<"profile" | "notifications" | null>(null);
   const [editingEmail, setEditingEmail] = useState(false);
   const [email, setEmail] = useState("ema.novakova@student.tuke.sk");
   const [draftEmail, setDraftEmail] = useState(email);
+  // Profilová fotka: adresa vybraného obrázka (null = zobrazí sa písmeno E).
+  const [photo, setPhoto] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [crop, setCrop] = useState<Crop>({ x: 50, y: 50, zoom: 1 });
+  // Nová fotka čaká na úpravu výrezu (ešte nie je uložená).
+  const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
+  const [editingPhoto, setEditingPhoto] = useState(false);
+  const choosePhoto = (file?: File) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    setPendingPhoto(URL.createObjectURL(file));
+    setEditingPhoto(true);
+  };
   const applicationPath = state.submitted
     ? "/prihlaska/stav"
     : state.applicationStarted
       ? "/prihlaska"
       : "/prihlaska/prazdna";
   const nav = [
-    { to: "/prehlad", label: "Prehľad", icon: "home" as const },
-    { to: "/vyzvy", label: "Výzvy", icon: "list" as const },
-    { to: applicationPath, label: "Moja prihláška", icon: "doc" as const },
+    { to: "/prehlad", label: t("Prehľad", "Overview"), icon: "home" as const },
+    { to: "/vyzvy", label: t("Výzvy", "Calls"), icon: "list" as const },
+    { to: applicationPath, label: t("Moja prihláška", "My application"), icon: "doc" as const },
   ];
   const anonymous = !state.loggedIn;
   useEffect(() => {
@@ -34,19 +55,19 @@ export function Layout() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#obsah">
-        Preskočiť na obsah
+        {t("Preskočiť na obsah", "Skip to content")}
       </a>
       <header className={`topbar ${anonymous ? "anonymous" : ""}`}>
         <div className="topbar-inner">
           <button
             className="brand"
             onClick={() => navigate("/prehlad")}
-            aria-label="Erasmus+ TUKE – prehľad"
+            aria-label={t("Erasmus+ TUKE – prehľad", "Erasmus+ TUKE – overview")}
           >
-            <span className="tuke-mark">T</span>
+            <TukeLogo />
             <span>Erasmus+ TUKE</span>
           </button>
-          <nav className="desktop-nav" aria-label="Hlavná navigácia">
+          <nav className="desktop-nav" aria-label={t("Hlavná navigácia", "Main navigation")}>
             {(anonymous ? nav.slice(1, 2) : nav).map((item) => (
               <NavLink key={item.label} to={item.to}>
                 {item.label}
@@ -54,18 +75,16 @@ export function Layout() {
             ))}
           </nav>
           <div className="header-actions">
-            <button className="language" aria-label="Zmeniť jazyk">
-              SK <span>|</span> EN
-            </button>
+            <LanguageSwitch />
             {anonymous ? (
-              <button className="header-login" onClick={() => navigate("/login")}>
-                Prihlásiť sa
-              </button>
+              <Button small rounded inline className="header-login" onClick={() => navigate("/login")}>
+                {t("Prihlásiť sa", "Sign in")}
+              </Button>
             ) : (
               <>
                 <button
                   className="bell"
-                  aria-label={`Upozornenia: ${state.notifications}`}
+                  aria-label={`${t("Upozornenia", "Notifications")}: ${state.notifications}`}
                   aria-expanded={popover === "notifications"}
                   onClick={() => {
                     setEditingEmail(false);
@@ -77,11 +96,11 @@ export function Layout() {
                 </button>
                 <button
                   className="avatar"
-                  aria-label="Profil Emy Novákovej"
+                  aria-label={t("Profil Emy Novákovej", "Ema Nováková’s profile")}
                   aria-expanded={popover === "profile"}
                   onClick={() => setPopover(popover === "profile" ? null : "profile")}
                 >
-                  E
+                  {photo ? <CroppedPhoto src={photo} crop={crop} /> : "E"}
                 </button>
               </>
             )}
@@ -90,76 +109,134 @@ export function Layout() {
             <div
               className="header-popover notifications-popover"
               role="dialog"
-              aria-label="Upozornenia"
+              aria-label={t("Upozornenia", "Notifications")}
             >
               <div className="popover-head">
                 <strong>Upozornenia</strong>
                 <button
                   className="icon-button"
                   onClick={() => setPopover(null)}
-                  aria-label="Zavrieť"
+                  aria-label={t("Zavrieť", "Close")}
                 >
                   <Icon name="close" size={18} />
                 </button>
               </div>
               {state.notifications > 0 ? (
                 <div className="notification-card">
-                  <span>Bola vyhlásená nová výzva na študijný pobyt 2027/28.</span>
-                  <button
-                    className="secondary-button"
+                  <span>{t("Bola vyhlásená nová výzva na študijný pobyt 2027/28.", "A new call for the 2027/28 study stay has been announced.")}</span>
+                  <SecondaryButton
                     onClick={() => {
                       setPopover(null);
                       navigate("/vyzvy");
                     }}
                   >
-                    Pozrieť výzvu
-                  </button>
+                    {t("Pozrieť výzvu", "View call")}
+                  </SecondaryButton>
                 </div>
               ) : (
-                <p className="popover-muted">Nemáš žiadne nové upozornenia.</p>
+                <p className="popover-muted">{t("Nemáš žiadne nové upozornenia.", "You have no new notifications.")}</p>
               )}
             </div>
           )}
           {popover === "profile" && (
-            <div className="header-popover profile-popover" role="dialog" aria-label="Profil">
+            <div className="header-popover profile-popover" role="dialog" aria-label={t("Profil", "Profile")}>
               <div className="popover-head">
-                <strong>Ema Nováková</strong>
+                <span className="profile-photo">
+                  {photo ? (
+                    <CroppedPhoto src={photo} crop={crop} alt={t("Profilová fotka", "Profile photo")} />
+                  ) : (
+                    <span aria-hidden="true">E</span>
+                  )}
+                </span>
+                <span className="profile-name">
+                  <strong>Ema Nováková</strong>
+                  <input
+                    ref={photoInput}
+                    className="sr-only"
+                    type="file"
+                    accept="image/*"
+                    aria-label={t("Vybrať profilovú fotku", "Choose a profile photo")}
+                    onChange={(e) => {
+                      choosePhoto(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  <span className="photo-actions">
+                    <TextButton onClick={() => photoInput.current?.click()}>
+                      {photo ? t("Zmeniť fotku", "Change photo") : t("Pridať fotku", "Add photo")}
+                    </TextButton>
+                    {photo && (
+                      <TextButton onClick={() => setEditingPhoto(true)}>{t("Upraviť výrez", "Adjust crop")}</TextButton>
+                    )}
+                    {photo && (
+                      <TextButton
+                        danger
+                        onClick={() => {
+                          URL.revokeObjectURL(photo);
+                          setPhoto(null);
+                          setCrop({ x: 50, y: 50, zoom: 1 });
+                        }}
+                      >
+                        {t("Odstrániť", "Remove")}
+                      </TextButton>
+                    )}
+                  </span>
+                </span>
                 <button
                   className="icon-button"
                   onClick={() => setPopover(null)}
-                  aria-label="Zavrieť"
+                  aria-label={t("Zavrieť", "Close")}
                 >
                   <Icon name="close" size={18} />
                 </button>
               </div>
+              {editingPhoto && (pendingPhoto ?? photo) && (
+                <PhotoEditor
+                  src={(pendingPhoto ?? photo)!}
+                  initial={pendingPhoto ? { x: 50, y: 50, zoom: 1 } : crop}
+                  onSave={(c) => {
+                    if (pendingPhoto) {
+                      if (photo) URL.revokeObjectURL(photo);
+                      setPhoto(pendingPhoto);
+                      setPendingPhoto(null);
+                    }
+                    setCrop(c);
+                    setEditingPhoto(false);
+                  }}
+                  onCancel={() => {
+                    if (pendingPhoto) URL.revokeObjectURL(pendingPhoto);
+                    setPendingPhoto(null);
+                    setEditingPhoto(false);
+                  }}
+                />
+              )}
               {editingEmail ? (
                 <div className="email-editor">
-                  <label>
-                    E-mail
-                    <input
+                  <List strong inset>
+                    <ListInput
+                      label="E-mail"
+                      type="email"
                       value={draftEmail}
                       onChange={(event) => setDraftEmail(event.target.value)}
                     />
-                  </label>
+                  </List>
                   <div>
-                    <button
-                      className="secondary-button"
+                    <SecondaryButton
                       onClick={() => {
                         setEmail(draftEmail);
                         setEditingEmail(false);
                       }}
                     >
-                      Uložiť
-                    </button>
-                    <button
-                      className="text-link"
+                      {t("Uložiť", "Save")}
+                    </SecondaryButton>
+                    <TextButton
                       onClick={() => {
                         setDraftEmail(email);
                         setEditingEmail(false);
                       }}
                     >
-                      Zrušiť
-                    </button>
+                      {t("Zrušiť", "Cancel")}
+                    </TextButton>
                   </div>
                 </div>
               ) : (
@@ -168,26 +245,25 @@ export function Layout() {
                   <Icon name="edit" size={17} />
                 </button>
               )}
-              <span className="profile-study">FEI – Informatika, 3. ročník Bc.</span>
-              <div className="profile-menu">
-                <button
+              <span className="profile-study">{t("FEI – Informatika, 3. ročník Bc.", "FEI – Computer Science, Bachelor’s, year 3")}</span>
+              <List strong inset className="profile-menu">
+                <ButtonListItem
+                  title={t("Moja prihláška", "My application")}
                   onClick={() => {
                     setPopover(null);
                     navigate(applicationPath);
                   }}
-                >
-                  Moja prihláška
-                </button>
-                <button
+                />
+                <ButtonListItem
+                  title={t("Odhlásiť sa", "Sign out")}
+                  chevron={false}
                   onClick={() => {
                     state.setLoggedIn(false);
                     setPopover(null);
                     navigate("/");
                   }}
-                >
-                  Odhlásiť sa
-                </button>
-              </div>
+                />
+              </List>
             </div>
           )}
         </div>
@@ -195,13 +271,13 @@ export function Layout() {
       {state.newCall && (
         <div className="notification-strip">
           <span>
-            <Icon name="bell" size={18} /> Nová výzva na študijný pobyt je otvorená.
+            <Icon name="bell" size={18} /> {t("Nová výzva na študijný pobyt je otvorená.", "A new study stay call is open.")}
           </span>
-          <button onClick={() => navigate("/vyzvy")}>Pozrieť výzvu</button>
+          <button onClick={() => navigate("/vyzvy")}>{t("Pozrieť výzvu", "View call")}</button>
           <button
             className="strip-close"
             onClick={() => state.setNewCall(false)}
-            aria-label="Skryť upozornenie"
+            aria-label={t("Skryť upozornenie", "Hide notification")}
           >
             <Icon name="close" size={17} />
           </button>
@@ -212,20 +288,33 @@ export function Layout() {
       </main>
       <footer>
         <div>
-          <a href="mailto:erasmus.fei@tuke.sk">Koordinátor FEI</a>
+          <a href="mailto:erasmus.fei@tuke.sk">{t("Koordinátor FEI", "FEI coordinator")}</a>
           <a href="#faq">FAQ</a>
-          <a href="#postup">Postup krok za krokom</a>
-          <a href="#dokumenty">Dokumenty na stiahnutie</a>
+          <a href="#postup">{t("Postup krok za krokom", "Step-by-step guide")}</a>
+          <a href="#dokumenty">{t("Dokumenty na stiahnutie", "Documents to download")}</a>
         </div>
       </footer>
       {!anonymous && (
-        <nav className="mobile-tabs" aria-label="Hlavná navigácia">
-          {nav.map((item) => (
-            <NavLink key={item.label} to={item.to}>
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+        <nav className="mobile-tabs" aria-label={t("Hlavná navigácia", "Main navigation")}>
+          <Tabbar labels icons>
+            {nav.map((item) => {
+              const active = location.pathname.startsWith(item.to.split("/").slice(0, 2).join("/"));
+              return (
+                <TabbarLink
+                  key={item.label}
+                  active={active}
+                  linkProps={{ href: item.to }}
+                  aria-current={active ? "page" : undefined}
+                  onClick={(e: React.MouseEvent) => {
+                    e.preventDefault();
+                    navigate(item.to);
+                  }}
+                  icon={<Icon name={item.icon} />}
+                  label={item.label}
+                />
+              );
+            })}
+          </Tabbar>
         </nav>
       )}
     </div>

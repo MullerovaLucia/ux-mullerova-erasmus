@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
-import { countries, partnerSchools, requiredDocuments } from "../data/mockData";
+import { countries, countryEn, partnerSchools, requiredDocuments } from "../data/mockData";
+import { BlockTitle, Card, Checkbox, Chip, List, ListInput, ListItem, Toggle } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { TextButton } from "../components/SecondaryButton";
 import { InfoTip } from "../components/InfoTip";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { CityIllustration } from "../components/CityIllustration";
 import { Flag } from "../components/Flag";
+import { useLang } from "../state/Language";
 
 export function CallDetailPage() {
   const nav = useNavigate();
   const state = useAppState();
+  const { t } = useLang();
   const [country, setCountry] = useState<string | null>(null);
   const [reminder, setReminder] = useState(false);
   const [reminderOn, setReminderOn] = useState(false);
@@ -27,172 +31,194 @@ export function CallDetailPage() {
   return (
     <>
       <PageHero
-        back={{ to: "/vyzvy", label: "Späť na výzvy" }}
-        title="Erasmus+ študijný pobyt 2027/28"
+        back={{ to: "/vyzvy", label: t("Späť na výzvy", "Back to calls") }}
+        title={t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}
         subtitle={
           <>
-            <span>Prihlášku podaj do 10. 3. 2027.</span> <em className="days">zostáva 136 dní</em>
+            <span>{t("Prihlášku podaj do 10. 3. 2027.", "Apply by 10 March 2027.")}</span>{" "}
+            <em className="days">{t("zostáva 136 dní", "136 days left")}</em>
           </>
         }
       />
       <div className="page content enter">
         <div className="detail-intro">
-          <article className="card image-card">
+          <Card className="image-card" contentWrap={false}>
             <CityIllustration small />
             <h2>
-              O výzve <InfoTip>Výzva je časovo ohraničená možnosť podať si prihlášku.</InfoTip>
+              {t("O výzve", "About the call")}{" "}
+              <InfoTip>
+                {t(
+                  "Výzva je časovo ohraničená možnosť podať si prihlášku.",
+                  "A call is a limited period in which you can submit an application.",
+                )}
+              </InfoTip>
             </h2>
             <p>
-              Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí. Vyberieš
-              si školy, vyplníš údaje a priložíš dokumenty.
+              {t(
+                "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí. Vyberieš si školy, vyplníš údaje a priložíš dokumenty.",
+                "A semester or year-long study stay at a partner university abroad. You choose schools, fill in your details and attach documents.",
+              )}
             </p>
-            <a href="#granty">Granty pre študentov</a>
-          </article>
-          <article className="ready card">
-            <span className="icon-tile blue">
+            <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
+          </Card>
+          <Card className="ready" contentWrap={false}>
+            <span className="icon-tile primary">
               <Icon name="check" />
             </span>
-            <h2>Máš všetko pripravené?</h2>
+            <h2>{t("Máš všetko pripravené?", "Do you have everything ready?")}</h2>
             <p>
-              Krajinu a školy si vyberieš v 1. časti prihlášky. Prihláška sa ukladá automaticky.
+              {t(
+                "Krajinu a školy si vyberieš v 1. časti prihlášky. Prihláška sa ukladá automaticky.",
+                "You choose the country and schools in part 1 of the application. The application saves automatically.",
+              )}
             </p>
             <PrimaryButton onClick={start}>
-              {state.loggedIn ? "Začať prihlášku" : "Prihlásiť sa a začať prihlášku"}
+              {state.loggedIn
+                ? t("Začať prihlášku", "Start application")
+                : t("Prihlásiť sa a začať prihlášku", "Sign in and start application")}
             </PrimaryButton>
             {state.loggedIn && (
-              <button className="text-link" onClick={() => setReminder(true)}>
-                {reminderOn ? "Upraviť pripomienku" : "Pripomenúť termín"}
-              </button>
+              <TextButton onClick={() => setReminder(true)}>
+                {reminderOn
+                  ? t("Upraviť pripomienku", "Edit reminder")
+                  : t("Pripomenúť termín", "Remind me of the deadline")}
+              </TextButton>
             )}
-          </article>
+          </Card>
         </div>
         <section>
-          <h2 className="section-title">
-            Kam môžeš ísť z FEI{" "}
-            <InfoTip>
-              Bilaterálna zmluva je dohoda medzi TUKE a partnerskou školou, ktorá umožňuje výmenu
-              študentov.
-            </InfoTip>
-          </h2>
-          <p>35 partnerských škôl v 17 krajinách.</p>
+          <BlockTitle large>
+            <span>
+              {t("Kam môžeš ísť z FEI", "Where you can go from FEI")}{" "}
+              <InfoTip>
+                {t(
+                  "Bilaterálna zmluva je dohoda medzi TUKE a partnerskou školou, ktorá umožňuje výmenu študentov.",
+                  "A bilateral agreement is a contract between TUKE and a partner school that allows student exchange.",
+                )}
+              </InfoTip>
+            </span>
+          </BlockTitle>
+          <p>{t("35 partnerských škôl v 17 krajinách.", "35 partner schools in 17 countries.")}</p>
           <div className="chips">
             {countries.map((c) => {
               const active = c.startsWith("Španielsko") || c.startsWith("Portugalsko");
               return (
-                <button
-                  disabled={!active}
+                <Chip
+                  component="button"
+                  outline={!active}
+                  {...{ type: "button", disabled: !active }}
                   onClick={() => active && setCountry(c.split(" ")[0])}
                   key={c}
                 >
-                  {c}
-                </button>
+                  {t(c, `${countryEn[c.split(" ")[0]]} ${c.split(" ")[1]}`)}
+                </Chip>
               );
             })}
           </div>
           <a className="text-link" href="#zmluvy">
-            Zoznam bilaterálnych zmlúv FEI (PDF)
+            {t("Zoznam bilaterálnych zmlúv FEI (PDF)", "List of FEI bilateral agreements (PDF)")}
           </a>
         </section>
         <section>
-          <h2 className="section-title">Príprava dokumentov</h2>
-          <div className="grouped-list">
+          <BlockTitle large>{t("Príprava dokumentov", "Preparing documents")}</BlockTitle>
+          <List strong inset>
             {requiredDocuments.map((d) => (
-              <label className="document-check" key={d.id}>
-                <input type="checkbox" />
-                <span>
-                  <b>{d.title}</b>
-                  <small>{d.note}</small>
-                </span>
-              </label>
+              <ListItem
+                key={d.id}
+                label
+                title={t(d.title, d.en.title)}
+                text={t(d.note, d.en.note)}
+                media={<Checkbox />}
+              />
             ))}
-          </div>
+          </List>
         </section>
         <section>
-          <h2 className="section-title">Ako fakulta vyberá študentov</h2>
-          <div className="criteria">
+          <BlockTitle large>{t("Ako fakulta vyberá študentov", "How the faculty selects students")}</BlockTitle>
+          <List strong inset className="criteria">
             {[
-              ["Študijné výsledky", "max. 25 b"],
-              ["Jazyková spôsobilosť", "max. 25 b"],
-              ["Motivačný list v angličtine", "max. 10 b"],
-              ["Angažovanosť pre fakultu", "max. 15 b"],
+              ["Študijné výsledky", "Study results", 25],
+              ["Jazyková spôsobilosť", "Language skills", 25],
+              ["Motivačný list v angličtine", "Motivation letter in English", 10],
+              ["Angažovanosť pre fakultu", "Involvement in faculty life", 15],
             ].map((c) => (
-              <article className="card" key={c[0]}>
-                <span>{c[1]}</span>
-                <h3>{c[0]}</h3>
-              </article>
+              <ListItem
+                key={c[0]}
+                title={t(String(c[0]), String(c[1]))}
+                after={t(`max. ${c[2]} b`, `max. ${c[2]} pts`)}
+              />
             ))}
-          </div>
+          </List>
         </section>
       </div>
       {country && (
-        <Modal title={`Partnerské školy – ${country}`} onClose={() => setCountry(null)}>
-          {partnerSchools
-            .filter((s) => s.country === country)
-            .map((s) => (
-              <div className="school-modal-row" key={s.id}>
-                <Flag country={s.country} />
-                <div>
-                  <b>{s.name}</b>
-                  <span>{s.city}</span>
-                </div>
-                <a
-                  href={`https://www.google.com/search?q=${encodeURIComponent(s.name)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Web školy
-                </a>
-              </div>
-            ))}
+        <Modal
+          title={`${t("Partnerské školy", "Partner schools")} – ${t(country, countryEn[country] ?? country)}`}
+          onClose={() => setCountry(null)}
+        >
+          <List strong inset>
+            {partnerSchools
+              .filter((s) => s.country === country)
+              .map((s) => (
+                <ListItem
+                  key={s.id}
+                  media={<Flag country={s.country} />}
+                  title={s.name}
+                  subtitle={t(s.city, s.cityEn)}
+                  after={
+                    <a
+                      href={`https://www.google.com/search?q=${encodeURIComponent(s.name)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t("Web školy", "School website")}
+                    </a>
+                  }
+                />
+              ))}
+          </List>
         </Modal>
       )}
       {reminder && (
-        <Modal title="Pripomienka termínu" onClose={() => setReminder(false)}>
-          <label className="toggle-row">
-            <span>
-              <b>Pripomienka</b>
-              <small>Upozorníme ťa pred uzávierkou.</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={reminderOn}
-              onChange={(e) => setReminderOn(e.target.checked)}
+        <Modal title={t("Pripomienka termínu", "Deadline reminder")} onClose={() => setReminder(false)}>
+          <List strong inset>
+            <ListItem
+              label
+              title={t("Pripomienka", "Reminder")}
+              text={t("Upozorníme ťa pred uzávierkou.", "We will remind you before the deadline.")}
+              after={
+                <Toggle checked={reminderOn} onChange={(e) => setReminderOn(e.target.checked)} />
+              }
             />
-          </label>
-          <label>
-            Kedy
-            <select defaultValue="7">
-              <option value="7">7 dní pred termínom</option>
-              <option value="3">3 dni pred termínom</option>
-              <option value="1">1 deň pred termínom</option>
-            </select>
-          </label>
-          <label>
-            Ako
-            <select>
-              <option>Zvonček a e-mail</option>
-              <option>Len e-mail</option>
+            <ListInput label={t("Kedy", "When")} type="select" dropdown defaultValue="7">
+              <option value="7">{t("7 dní pred termínom", "7 days before the deadline")}</option>
+              <option value="3">{t("3 dni pred termínom", "3 days before the deadline")}</option>
+              <option value="1">{t("1 deň pred termínom", "1 day before the deadline")}</option>
+            </ListInput>
+            <ListInput label={t("Ako", "How")} type="select" dropdown>
+              <option>{t("Zvonček a e-mail", "Bell and e-mail")}</option>
+              <option>{t("Len e-mail", "E-mail only")}</option>
               <option>SMS</option>
-            </select>
-          </label>
+            </ListInput>
+          </List>
           <PrimaryButton
             onClick={() => {
               setReminderOn(true);
               setReminder(false);
             }}
           >
-            Uložiť
+            {t("Uložiť", "Save")}
           </PrimaryButton>
           {reminderOn && (
-            <button
-              className="danger-link"
+            <TextButton
+              danger
               onClick={() => {
                 setReminderOn(false);
                 setReminder(false);
               }}
             >
-              Vypnúť pripomienku
-            </button>
+              {t("Vypnúť pripomienku", "Turn off reminder")}
+            </TextButton>
           )}
         </Modal>
       )}

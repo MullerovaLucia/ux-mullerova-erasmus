@@ -1,14 +1,20 @@
 import { useState } from "react";
+import { TukeLogo } from "../components/TukeLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppState } from "../state/AppState";
+import { List, ListInput } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { TextButton } from "../components/SecondaryButton";
 import { Icon } from "../components/Icon";
-import { CityIllustration } from "../components/CityIllustration";
+import { Slideshow } from "../components/Slideshow";
+import { useLang } from "../state/Language";
+import { LanguageSwitch } from "../components/LanguageSwitch";
 
 export function LoginPage({ credentials = false }: { credentials?: boolean }) {
   const nav = useNavigate();
   const [search] = useSearchParams();
   const state = useAppState();
+  const { t } = useLang();
   const [showCredentials, setShowCredentials] = useState(credentials);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -28,52 +34,51 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
       <section className="login-promo">
         <div>
           <div className="promo-brand">
-            <span className="tuke-mark light">T</span>
+            <TukeLogo size={38} />
             <span>Erasmus+ TUKE</span>
           </div>
           <h1>
-            Objav svet.
+            {t("Objav svet.", "Discover the world.")}
             <br />
-            Začni na TUKE.
+            {t("Začni na TUKE.", "Start at TUKE.")}
           </h1>
-          <p>Všetko k tvojej mobilite na jednom mieste.</p>
+          <p>{t("Všetko k tvojej mobilite na jednom mieste.", "Everything about your mobility in one place.")}</p>
           <button
             className="open-call"
             onClick={() => nav("/vyzvy")}
-            aria-label="Pozrieť otvorené výzvy bez prihlásenia"
+            aria-label={t("Pozrieť otvorené výzvy bez prihlásenia", "View open calls without signing in")}
           >
             <Icon name="calendar" />
             <span>
-              <b>Výzva 2027/28 je otvorená</b>
-              <small>Podanie prihlášky do 10. 3. 2027.</small>
+              <b>{t("Výzva 2027/28 je otvorená", "The 2027/28 call is open")}</b>
+              <small>{t("Podanie prihlášky do 10. 3. 2027.", "Apply by 10 March 2027.")}</small>
             </span>
-            <em>zostáva 136 dní</em>
+            <em>{t("zostáva 136 dní", "136 days left")}</em>
             <Icon name="chevron" />
           </button>
         </div>
-        <CityIllustration />
+        <Slideshow />
       </section>
       <section className="login-panel">
-        <div className="login-language">
-          SK <span>|</span> EN
-        </div>
+        <LanguageSwitch className="login-language" />
         <div className="login-form">
-          <span className="tuke-mark">T</span>
+          <TukeLogo />
           <p className="eyebrow">FEI TUKE</p>
-          <h2>Prihlásenie</h2>
+          <h2>{t("Prihlásenie", "Sign in")}</h2>
           <p>
             {showCredentials
-              ? "Zadaj svoje TUKE prihlasovacie údaje."
-              : "Prihlás sa a uvidíš výzvy, termíny a stav svojej prihlášky."}
+              ? t("Zadaj svoje TUKE prihlasovacie údaje.", "Enter your TUKE login details.")
+              : t(
+                  "Prihlás sa a uvidíš výzvy, termíny a stav svojej prihlášky.",
+                  "Sign in to see calls, deadlines and the status of your application.",
+                )}
           </p>
           {!showCredentials ? (
             <>
               <PrimaryButton onClick={() => setShowCredentials(true)} className="login-main">
-                Prihlásiť sa cez TUKE
+                {t("Prihlásiť sa cez TUKE", "Sign in with TUKE")}
               </PrimaryButton>
-              <button className="text-link" onClick={() => nav("/vyzvy")}>
-                Pozrieť výzvy bez prihlásenia
-              </button>
+              <TextButton onClick={() => nav("/vyzvy")}>{t("Pozrieť výzvy bez prihlásenia", "View calls without signing in")}</TextButton>
             </>
           ) : (
             <form
@@ -82,32 +87,30 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
                 submit();
               }}
             >
-              <label>
-                TUKE login
-                <input
+              <List strong inset className="login-fields">
+                <ListInput
+                  label="TUKE login"
                   value={login}
                   onChange={(e) => setLogin(e.target.value)}
-                  placeholder="napr. ab123cd"
+                  placeholder={t("napr. ab123cd", "e.g. ab123cd")}
                   autoComplete="username"
                 />
-              </label>
-              <label>
-                TUKE heslo
-                <input
+                <ListInput
+                  label={t("TUKE heslo", "TUKE password")}
+                  type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Zadaj heslo"
-                  type="password"
+                  placeholder={t("Zadaj heslo", "Enter password")}
                   autoComplete="current-password"
                 />
-              </label>
+              </List>
               <PrimaryButton type="submit" disabled={!login || !password}>
-                Potvrdiť
+                {t("Potvrdiť", "Confirm")}
               </PrimaryButton>
             </form>
           )}
           <a className="text-link" href="mailto:helpdesk@tuke.sk">
-            Neviem sa prihlásiť
+            {t("Neviem sa prihlásiť", "I can’t sign in")}
           </a>
         </div>
       </section>

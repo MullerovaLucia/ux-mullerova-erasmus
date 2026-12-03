@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "react";
+import { Button, Sheet } from "konsta/react";
 import { Icon } from "./Icon";
+import { useLang } from "../state/Language";
 
+// Okno vysúvané zdola (iOS „sheet“) – Konsta Sheet.
+// Navyše: zameria sa naň klávesnica, zatvára sa klávesom Escape
+// a po zatvorení sa fokus vráti na tlačidlo, ktoré ho otvorilo.
 export function Modal({
   title,
   children,
@@ -12,6 +17,7 @@ export function Modal({
   onClose: () => void;
   labelledBy?: string;
 }) {
+  const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const previous = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -26,24 +32,24 @@ export function Modal({
   }, [onClose]);
   const id = labelledBy ?? "dialog-title";
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={id}
-        tabIndex={-1}
-        ref={box}
-      >
-        <div className="sheet-handle" />
-        <div className="sheet-head">
-          <h2 id={id}>{title}</h2>
-          <button className="icon-button" onClick={onClose} aria-label="Zavrieť">
-            <Icon name="close" />
-          </button>
-        </div>
-        {children}
+    <Sheet
+      opened
+      onBackdropClick={onClose}
+      className="app-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={id}
+      tabIndex={-1}
+      ref={box}
+    >
+      <div className="sheet-handle" />
+      <div className="sheet-head">
+        <h2 id={id}>{title}</h2>
+        <Button clear inline small rounded onClick={onClose} aria-label={t("Zavrieť", "Close")}>
+          <Icon name="close" />
+        </Button>
       </div>
-    </div>
+      <div className="sheet-body">{children}</div>
+    </Sheet>
   );
 }

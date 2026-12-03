@@ -1,16 +1,23 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
-import { calls } from "../data/mockData";
+import { calls, dateEn, filterLabels } from "../data/mockData";
+import { Badge, Card, Checkbox, List, ListItem, Segmented, SegmentedButton } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { SecondaryButton, TextButton } from "../components/SecondaryButton";
+import { ButtonListItem } from "../components/ButtonListItem";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { CityIllustration } from "../components/CityIllustration";
+import { useLang } from "../state/Language";
 
 export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }) {
   const nav = useNavigate();
   const state = useAppState();
+  const { t } = useLang();
+  // Hodnoty filtrov sú uložené po slovensky, zobrazujú sa v aktuálnom jazyku.
+  const label = (value: string) => t(value, filterLabels[value] ?? value);
   const [type, setType] = useState(emptyScenario ? "Študijný pobyt" : "Všetky");
   const [status, setStatus] = useState(emptyScenario ? "Otvorené" : "Všetky");
   const [activeFilter, setActiveFilter] = useState<"type" | "status" | null>(null);
@@ -32,161 +39,190 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
   return (
     <>
       <PageHero
-        title={anonymous || emptyScenario ? "Výzvy na študijný pobyt" : "Výzvy"}
+        title={
+          anonymous || emptyScenario
+            ? t("Výzvy na študijný pobyt", "Study stay calls")
+            : t("Výzvy", "Calls")
+        }
         subtitle={
-          anonymous || emptyScenario ? undefined : "Nájdi si študijný pobyt alebo krátkodobý BIP."
+          anonymous || emptyScenario
+            ? undefined
+            : t("Nájdi si študijný pobyt alebo krátkodobý BIP.", "Find a study stay or a short-term BIP.")
         }
       />
       <div className="page content enter">
-        <div className="scenario-switch card" aria-label="Testovací scenár">
+        <Card className="scenario-switch" contentWrap={false} aria-label={t("Testovací scenár", "Test scenario")}>
           <span>
-            <b>Vyskúšať scenár</b>
-            <small>Prepni dostupnosť študijného pobytu.</small>
+            <b>{t("Vyskúšať scenár", "Try a scenario")}</b>
+            <small>{t("Prepni dostupnosť študijného pobytu.", "Switch whether a study stay is available.")}</small>
           </span>
-          <div>
-            <button
-              className={!emptyScenario ? "active" : ""}
+          <Segmented strong rounded>
+            <SegmentedButton
+              active={!emptyScenario}
               onClick={() => nav("/vyzvy")}
               aria-pressed={!emptyScenario}
             >
-              Otvorená výzva
-            </button>
-            <button
-              className={emptyScenario ? "active" : ""}
+              {t("Otvorená výzva", "Open call")}
+            </SegmentedButton>
+            <SegmentedButton
+              active={emptyScenario}
               onClick={() => nav("/vyzvy/bez-otvorenej")}
               aria-pressed={emptyScenario}
             >
-              Žiadna otvorená výzva
-            </button>
-          </div>
-        </div>
+              {t("Žiadna otvorená výzva", "No open call")}
+            </SegmentedButton>
+          </Segmented>
+        </Card>
         {!anonymous && (
           <div className="filter-summary">
-            <div className="filter-buttons" aria-label="Filtre výziev">
-              <button onClick={() => setActiveFilter("type")}>
-                <span>Typ</span>
-                <b>{type}</b>
-                <Icon name="chevron" size={16} />
-              </button>
-              <button onClick={() => setActiveFilter("status")}>
-                <span>Stav</span>
-                <b>{status}</b>
-                <Icon name="chevron" size={16} />
-              </button>
-            </div>
-            <strong>Zobrazené: {filtered.length} výziev</strong>
+            <List strong inset className="filter-buttons" aria-label={t("Filtre výziev", "Call filters")}>
+              <ButtonListItem
+                title={t("Typ", "Type")}
+                after={label(type)}
+                onClick={() => setActiveFilter("type")}
+              />
+              <ButtonListItem
+                title={t("Stav", "Status")}
+                after={label(status)}
+                onClick={() => setActiveFilter("status")}
+              />
+            </List>
+            <strong>
+              {t("Zobrazené", "Showing")}: {filtered.length} {t("výziev", "calls")}
+            </strong>
           </div>
         )}
         {filtered.length ? (
-          <div className="call-list">
-            {filtered.map((call) => (
-              <button
-                className="call-row card"
-                key={call.id}
-                onClick={() => call.id === 1 && nav("/vyzvy/erasmus-2027")}
-              >
-                <span className={`icon-tile ${call.status === "Otvorené" ? "green" : "gray"}`}>
-                  <Icon name="calendar" />
-                </span>
-                <span className="call-copy">
-                  <span>
-                    <b>{call.title}</b>
-                    <em className={call.status === "Otvorené" ? "tag open" : "tag"}>
-                      {call.status.toLowerCase()}
-                    </em>
+          <List strong inset className="call-list">
+            {filtered.map((call) => {
+              const open = call.status === "Otvorené";
+              const item = {
+                title: t(call.title, call.en.title),
+                subtitle: (
+                  <span className="call-meta">
+                    <Badge colors={{ bg: open ? "bg-green-600" : "bg-gray-400" }}>
+                      {label(call.status).toLowerCase()}
+                    </Badge>
+                    <b>
+                      {t("do", "by")} {t(call.deadline, dateEn(call.deadline))}
+                    </b>
+                    {"days" in call && (
+                      <em>{t(`zostáva ${call.days} dní`, `${call.days} days left`)}</em>
+                    )}
                   </span>
-                  <small>{call.description}</small>
-                </span>
-                <span className="deadline">
-                  <b>do {call.deadline}</b>
-                  {"days" in call && <em>zostáva {call.days} dní</em>}
-                </span>
-                <Icon name="chevron" />
-              </button>
-            ))}
-          </div>
+                ),
+                text: t(call.description, call.en.description),
+                media: (
+                  <span className={`icon-tile ${open ? "green" : "gray"}`} aria-hidden="true">
+                    <Icon name="calendar" />
+                  </span>
+                ),
+              };
+              // Detail má zatiaľ len výzva 1, ostatné sa nedajú otvoriť.
+              return call.id === 1 ? (
+                <ButtonListItem key={call.id} {...item} onClick={() => nav("/vyzvy/erasmus-2027")} />
+              ) : (
+                <ListItem key={call.id} {...item} />
+              );
+            })}
+          </List>
         ) : (
-          <section className="empty-state card">
+          <Card className="empty-state" contentWrap={false}>
             <CityIllustration small />
-            <h2>Výzva na študijný pobyt zatiaľ nie je vyhlásená</h2>
-            <p>Minulý rok bola vyhlásená 25. 2. Upozorníme ťa, keď bude nová.</p>
+            <h2>{t("Výzva na študijný pobyt zatiaľ nie je vyhlásená", "No study stay call has been announced yet")}</h2>
+            <p>
+              {t(
+                "Minulý rok bola vyhlásená 25. 2. Upozorníme ťa, keď bude nová.",
+                "Last year it was announced on 25 February. We will let you know when a new one is out.",
+              )}
+            </p>
             <div>
               <PrimaryButton
                 onClick={() => (anonymous ? nav("/login?next=empty") : setNotify(true))}
               >
-                Upozorniť ma na novú výzvu
+                {t("Upozorniť ma na novú výzvu", "Notify me about a new call")}
               </PrimaryButton>
-              <button
-                className="secondary-button"
+              <SecondaryButton
                 onClick={() => {
                   setStatus("Zatvorené");
                   nav("/vyzvy");
                 }}
               >
-                Zobraziť zatvorené
-              </button>
+                {t("Zobraziť zatvorené", "Show closed")}
+              </SecondaryButton>
             </div>
             {savedAlert && (
-              <button className="text-link" onClick={announce}>
-                Simulovať vyhlásenie novej výzvy
-              </button>
+              <TextButton onClick={announce}>
+                {t("Simulovať vyhlásenie novej výzvy", "Simulate a new call announcement")}
+              </TextButton>
             )}
-          </section>
+          </Card>
         )}
       </div>
       {activeFilter && (
         <Modal
-          title={activeFilter === "type" ? "Vybrať typ výzvy" : "Vybrať stav výzvy"}
+          title={
+            activeFilter === "type"
+              ? t("Vybrať typ výzvy", "Choose call type")
+              : t("Vybrať stav výzvy", "Choose call status")
+          }
           onClose={() => setActiveFilter(null)}
         >
-          <div className="filter-options">
+          <List strong inset className="filter-options">
             {(activeFilter === "type"
               ? ["Všetky", "Študijný pobyt", "BIP"]
               : ["Všetky", "Otvorené", "Zatvorené"]
             ).map((value) => {
               const selected = activeFilter === "type" ? type === value : status === value;
               return (
-                <button
-                  className={selected ? "selected" : ""}
+                <ButtonListItem
                   key={value}
+                  title={label(value)}
+                  chevron={false}
+                  pressed={selected}
+                  after={selected ? <Icon name="check" size={20} /> : undefined}
                   onClick={() => {
                     if (activeFilter === "type") setType(value);
                     else setStatus(value);
                     setActiveFilter(null);
                   }}
-                  aria-pressed={selected}
-                >
-                  <span>{value}</span>
-                  {selected && <Icon name="check" size={20} />}
-                </button>
+                />
               );
             })}
-          </div>
+          </List>
         </Modal>
       )}
       {notify && (
-        <Modal title="Upozorniť ma na novú výzvu" onClose={() => setNotify(false)}>
+        <Modal
+          title={t("Upozorniť ma na novú výzvu", "Notify me about a new call")}
+          onClose={() => setNotify(false)}
+        >
           <div className="modal-icon">
             <Icon name="bell" size={30} />
           </div>
-          <p>Upozorníme ťa, keď bude vyhlásená nová výzva na študijný pobyt.</p>
-          <b>Ako</b>
-          <label className="choice">
-            <input type="checkbox" defaultChecked /> Zvonček v portáli
-          </label>
-          <label className="choice">
-            <input type="checkbox" defaultChecked /> E-mail
-          </label>
-          <label className="choice">
-            <input type="checkbox" /> SMS
-          </label>
+          <p>
+            {t(
+              "Upozorníme ťa, keď bude vyhlásená nová výzva na študijný pobyt.",
+              "We will let you know when a new study stay call is announced.",
+            )}
+          </p>
+          <List strong inset>
+            <ListItem groupTitle title={t("Ako", "How")} />
+            <ListItem
+              label
+              title={t("Zvonček v portáli", "Bell in the portal")}
+              media={<Checkbox defaultChecked />}
+            />
+            <ListItem label title="E-mail" media={<Checkbox defaultChecked />} />
+            <ListItem label title="SMS" media={<Checkbox />} />
+          </List>
           <PrimaryButton
             onClick={() => {
               setSavedAlert(true);
               setNotify(false);
             }}
           >
-            Zapnúť
+            {t("Zapnúť", "Turn on")}
           </PrimaryButton>
         </Modal>
       )}

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { KonstaProvider } from "konsta/react";
 import { AppStateProvider } from "./state/AppState";
+import { LanguageProvider } from "./state/Language";
 import { Layout } from "./components/Layout";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -40,11 +41,13 @@ function AppRoutes() {
 export default function App() {
   return (
     <KonstaProvider theme="ios">
-      <AppStateProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AppStateProvider>
+      <LanguageProvider>
+        <AppStateProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AppStateProvider>
+      </LanguageProvider>
     </KonstaProvider>
   );
 }
