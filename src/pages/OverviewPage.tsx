@@ -6,6 +6,7 @@ import { TextButton } from "../components/SecondaryButton";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Icon } from "../components/Icon";
 import { Slideshow } from "../components/Slideshow";
+import { firstName, useAppState } from "../state/AppState";
 import { useLang } from "../state/Language";
 
 // Fázy mobility zobrazené v úvodnej karte (aktuálna je prvá).
@@ -51,6 +52,8 @@ const nextPhases = [
 
 export function OverviewPage() {
   const nav = useNavigate();
+  // Bez prihlásenia nevieme, kto je používateľ – zobrazí sa všeobecná verzia bez mena a bez aktuálneho kroku.
+  const { loggedIn, userName } = useAppState();
   const { t } = useLang();
   // Ktorá položka má rozbalené „Čo budeš potrebovať“ (null = žiadna).
   const [open, setOpen] = useState<string | null>(null);
@@ -62,11 +65,25 @@ export function OverviewPage() {
       <section className="welcome glass">
         <div>
           <p className="eyebrow">{t("Prehľad mobility", "Mobility overview")}</p>
-          <h1>{t("Ahoj, Ema!", "Hi, Ema!")}</h1>
-          <p>{t("Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.", "You have no mobility yet. Let’s start with the application.")}</p>
+          <h1>{loggedIn ? `${t("Ahoj", "Hi")}, ${firstName(userName)}!` : t("Vitaj!", "Welcome!")}</h1>
+          <p>
+            {loggedIn
+              ? t(
+                  "Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.",
+                  "You have no mobility yet. Let’s start with the application.",
+                )
+              : t(
+                  "Takto prebieha mobilita Erasmus+. Prihlás sa a uvidíš, kde sa nachádzaš ty.",
+                  "This is how an Erasmus+ mobility works. Sign in to see where you are.",
+                )}
+          </p>
           <ol className="phase-track" aria-label={t("Fázy mobility", "Mobility phases")}>
             {phases.map((p, i) => (
-              <li className={i === 0 ? "active" : ""} key={p[0]} aria-current={i === 0 ? "step" : undefined}>
+              <li
+                className={loggedIn && i === 0 ? "active" : ""}
+                key={p[0]}
+                aria-current={loggedIn && i === 0 ? "step" : undefined}
+              >
                 <span>{i + 1}</span>
                 <b>{t(p[0], p[2])}</b>
                 <small>{t(p[1], p[3])}</small>
@@ -83,8 +100,8 @@ export function OverviewPage() {
             <Icon name="plane" />
           </span>
           <div>
-            <p className="eyebrow">{t("Aktuálna výzva", "Current call")}</p>
-            <h2>{t("Vyber si výzvu", "Choose a call")}</h2>
+            <p className="eyebrow">Erasmus+ 2027/28</p>
+            <h2>{t("Prihlasovanie je otvorené", "Applications are open")}</h2>
             <p>
               {t("Študijný pobyt – do 10. 3. 2027", "Study stay – by 10 March 2027")}
               <br />
@@ -106,7 +123,7 @@ export function OverviewPage() {
                 subtitle={t(s.when, s.en.when)}
                 text={t(s.text, s.en.text)}
                 media={<span className="step-number">{i + 1}</span>}
-                after={i === 0 ? <Badge colors={{ bg: "bg-primary" }}>{t("Teraz", "Now")}</Badge> : undefined}
+                after={loggedIn && i === 0 ? <Badge colors={{ bg: "bg-primary" }}>{t("Teraz", "Now")}</Badge> : undefined}
                 onClick={() => toggle(key)}
                 expanded={open === key}
                 footer={`${t("Čo budeš potrebovať", "What you will need")} (${s.needs})`}

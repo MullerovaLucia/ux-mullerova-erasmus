@@ -42,7 +42,7 @@ export function DataPage() {
           )}
           <BlockTitle>{t("Tvoje údaje", "Your details")}</BlockTitle>
           <List strong inset>
-            <ListItem header={t("Meno a priezvisko", "Full name")} title="Ema Nováková" />
+            <ListItem header={t("Meno a priezvisko", "Full name")} title={s.userName} />
             <ListItem
               header={t("Fakulta", "Faculty")}
               title={t("Fakulta elektrotechniky a informatiky", "Faculty of Electrical Engineering and Informatics")}
@@ -52,7 +52,7 @@ export function DataPage() {
               title={t("Informatika, 3. ročník Bc.", "Computer Science, Bachelor’s, year 3")}
             />
             <ListItem header={t("Vážený študijný priemer", "Weighted grade average")} title="95,48" />
-            <ListItem header="E-mail" title="ema.novakova@student.tuke.sk" />
+            <ListItem header="E-mail" title={s.email} />
           </List>
           <Block className="help">
             <p>

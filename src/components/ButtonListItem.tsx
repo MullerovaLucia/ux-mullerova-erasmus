@@ -9,10 +9,10 @@ type Props = Omit<ComponentProps<typeof ListItem>, "onClick" | "link" | "linkCom
   expanded?: boolean;
   pressed?: boolean;
   disabled?: boolean;
-  label?: string;
+  ariaLabel?: string;
 };
 
-export function ButtonListItem({ onClick, expanded, pressed, disabled, label, linkProps, className = "", ...props }: Props) {
+export function ButtonListItem({ onClick, expanded, pressed, disabled, ariaLabel, linkProps, className = "", ...props }: Props) {
   return (
     <ListItem
       {...props}
@@ -25,7 +25,7 @@ export function ButtonListItem({ onClick, expanded, pressed, disabled, label, li
         disabled,
         "aria-expanded": expanded,
         "aria-pressed": pressed,
-        "aria-label": label,
+        "aria-label": ariaLabel,
         ...linkProps,
       }}
     />

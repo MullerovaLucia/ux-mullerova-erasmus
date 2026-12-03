@@ -1,3 +1,19 @@
+import { partnerCountryEn, partnerSchools } from "./partners";
+
+export { partnerSchools };
+export type { PartnerSchool, Level } from "./partners";
+
+// Názvy krajín v angličtine (pre prepínač jazyka).
+export const countryEn: Record<string, string> = partnerCountryEn;
+
+// Partnerské krajiny s počtom škôl, zoradené podľa slovenskej abecedy.
+export const partnerCountries = Object.keys(partnerCountryEn)
+  .sort((a, b) => a.localeCompare(b, "sk"))
+  .map((name) => ({ name, count: partnerSchools.filter((s) => s.country === name).length }));
+
+export const SCHOOL_COUNT = partnerSchools.length;
+export const COUNTRY_COUNT = partnerCountries.length;
+
 // Testovacie dáta prototypu. Texty sú v dvoch jazykoch: hlavné polia po slovensky, `en` po anglicky.
 // Hodnoty type/status sa používajú aj na filtrovanie, preto ostávajú slovenské a prekladajú sa len pri zobrazení.
 export const calls = [
@@ -74,34 +90,6 @@ export const filterLabels: Record<string, string> = {
   "Zatvorené": "Closed",
 };
 
-// Názvy krajín v angličtine.
-export const countryEn: Record<string, string> = {
-  Bulharsko: "Bulgaria",
-  Česko: "Czechia",
-  Estónsko: "Estonia",
-  Fínsko: "Finland",
-  Francúzsko: "France",
-  Grécko: "Greece",
-  Chorvátsko: "Croatia",
-  Lotyšsko: "Latvia",
-  Maďarsko: "Hungary",
-  Poľsko: "Poland",
-  Portugalsko: "Portugal",
-  Rakúsko: "Austria",
-  Rumunsko: "Romania",
-  Slovinsko: "Slovenia",
-  Španielsko: "Spain",
-  Taliansko: "Italy",
-  Turecko: "Turkey",
-};
-
-export const partnerSchools = [
-  { id: 1, name: "Universitat Politècnica de València", city: "Valencia", cityEn: "Valencia", country: "Španielsko" },
-  { id: 2, name: "Universidad de Granada", city: "Granada", cityEn: "Granada", country: "Španielsko" },
-  { id: 3, name: "Universidade do Porto", city: "Porto", cityEn: "Porto", country: "Portugalsko" },
-  { id: 4, name: "Politecnico di Milano", city: "Miláno", cityEn: "Milan", country: "Taliansko" },
-  { id: 5, name: "Vysoké učení technické v Brně", city: "Brno", cityEn: "Brno", country: "Česko" },
-];
 
 export const requiredDocuments = [
   {
@@ -148,26 +136,6 @@ export const requiredDocuments = [
   },
 ];
 
-// Krajina a počet partnerských škôl v nej.
-export const countries = [
-  "Bulharsko 3",
-  "Česko 3",
-  "Estónsko 1",
-  "Fínsko 2",
-  "Francúzsko 5",
-  "Grécko 1",
-  "Chorvátsko 2",
-  "Lotyšsko 1",
-  "Maďarsko 1",
-  "Poľsko 3",
-  "Portugalsko 2",
-  "Rakúsko 2",
-  "Rumunsko 1",
-  "Slovinsko 2",
-  "Španielsko 3",
-  "Taliansko 1",
-  "Turecko 2",
-];
 
 // Prevod slovenského dátumu „10. 3. 2027“ na anglický „10 Mar 2027“.
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

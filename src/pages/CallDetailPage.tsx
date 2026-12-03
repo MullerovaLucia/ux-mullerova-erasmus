@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
-import { countries, countryEn, partnerSchools, requiredDocuments } from "../data/mockData";
+import {
+  COUNTRY_COUNT,
+  SCHOOL_COUNT,
+  countryEn,
+  partnerCountries,
+  partnerSchools,
+  requiredDocuments,
+} from "../data/mockData";
 import { BlockTitle, Card, Checkbox, Chip, List, ListInput, ListItem, Toggle } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { TextButton } from "../components/SecondaryButton";
@@ -10,7 +17,6 @@ import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { CityIllustration } from "../components/CityIllustration";
-import { Flag } from "../components/Flag";
 import { useLang } from "../state/Language";
 
 export function CallDetailPage() {
@@ -98,23 +104,27 @@ export function CallDetailPage() {
               </InfoTip>
             </span>
           </BlockTitle>
-          <p>{t("35 partnerských škôl v 17 krajinách.", "35 partner schools in 17 countries.")}</p>
+          <p>
+            {t(
+              `${SCHOOL_COUNT} partnerských škôl v ${COUNTRY_COUNT} krajinách.`,
+              `${SCHOOL_COUNT} partner schools in ${COUNTRY_COUNT} countries.`,
+            )}
+          </p>
           <div className="chips">
-            {countries.map((c) => {
-              const active = c.startsWith("Španielsko") || c.startsWith("Portugalsko");
-              return (
-                <Chip
-                  component="button"
-                  outline={!active}
-                  {...{ type: "button", disabled: !active }}
-                  onClick={() => active && setCountry(c.split(" ")[0])}
-                  key={c}
-                >
-                  {t(c, `${countryEn[c.split(" ")[0]]} ${c.split(" ")[1]}`)}
-                </Chip>
-              );
-            })}
+            {partnerCountries.map((c) => (
+              <Chip
+                component="button"
+                {...{ type: "button" }}
+                onClick={() => setCountry(c.name)}
+                key={c.name}
+              >
+                {t(c.name, countryEn[c.name] ?? c.name)} {c.count}
+              </Chip>
+            ))}
           </div>
+          <TextButton onClick={() => nav("/destinacie")}>
+            {t("Pozrieť destinácie na mape", "View destinations on the map")}
+          </TextButton>
           <a className="text-link" href="#zmluvy">
             {t("Zoznam bilaterálnych zmlúv FEI (PDF)", "List of FEI bilateral agreements (PDF)")}
           </a>
@@ -162,9 +172,8 @@ export function CallDetailPage() {
               .map((s) => (
                 <ListItem
                   key={s.id}
-                  media={<Flag country={s.country} />}
                   title={s.name}
-                  subtitle={t(s.city, s.cityEn)}
+                  subtitle={`${s.code} · ${s.levels.join(", ")}`}
                   after={
                     <a
                       href={`https://www.google.com/search?q=${encodeURIComponent(s.name)}`}

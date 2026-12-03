@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TukeLogo } from "../components/TukeLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAppState } from "../state/AppState";
+import { DEFAULT_NAME, emailFrom, randomAvatarColor, useAppState } from "../state/AppState";
 import { List, ListInput } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { TextButton } from "../components/SecondaryButton";
@@ -19,6 +19,11 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const submit = () => {
+    // Meno = to, čo používateľ napísal do poľa login; krúžok dostane náhodnú farbu.
+    const name = login.trim() || DEFAULT_NAME;
+    state.setUserName(name);
+    state.setEmail(emailFrom(name));
+    state.setAvatarColor(randomAvatarColor());
     state.setLoggedIn(true);
     if (search.get("start") === "application") {
       state.setApplicationStarted(true);

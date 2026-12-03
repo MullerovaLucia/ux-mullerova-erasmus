@@ -15,10 +15,17 @@ export function Icon({
     | "calendar"
     | "close"
     | "plane"
-    | "edit";
+    | "edit"
+    | "globe";
   size?: number;
 }) {
   const paths: Record<string, React.ReactNode> = {
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z" />
+      </>
+    ),
     home: (
       <>
         <path d="M3 11 12 4l9 7" />

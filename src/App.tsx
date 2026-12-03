@@ -14,6 +14,7 @@ import { DataPage } from "./pages/DataPage";
 import { AttachmentsPage } from "./pages/AttachmentsPage";
 import { SummaryPage } from "./pages/SummaryPage";
 import { StatusPage } from "./pages/StatusPage";
+import { DestinationsPage } from "./pages/DestinationsPage";
 
 function AppRoutes() {
   return (
@@ -25,6 +26,7 @@ function AppRoutes() {
         <Route path="/vyzvy" element={<CallsPage />} />
         <Route path="/vyzvy/bez-otvorenej" element={<CallsPage emptyScenario />} />
         <Route path="/vyzvy/erasmus-2027" element={<CallDetailPage />} />
+        <Route path="/destinacie" element={<DestinationsPage />} />
         <Route path="/prihlaska/prazdna" element={<EmptyApplicationPage />} />
         <Route path="/prihlaska" element={<ApplicationPage />} />
         <Route path="/prihlaska/skoly" element={<SchoolsPage />} />

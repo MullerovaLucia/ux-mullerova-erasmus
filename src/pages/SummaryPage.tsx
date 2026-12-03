@@ -53,14 +53,14 @@ export function SummaryPage() {
                   ? s.schools
                       .map((x, i) => `${i + 1}. ${x.name}, ${t(x.country, countryEn[x.country])}`)
                       .join(" · ")
-                  : "1. Universitat Politècnica de València · 2. Universidad de Granada · 3. Universidade do Porto",
+                  : "1. Technical University of Valencia (Universitat Politècnica de València) · 2. University of Málaga (Universidad de Malaga) · 3. Universidade do Minho",
                 "/prihlaska/skoly",
               ],
               [
                 t("Osobné údaje", "Personal details"),
                 t(
-                  "Ema Nováková, FEI, Informatika 3. ročník Bc. · +421 912 345 678 · Angličtina B2",
-                  "Ema Nováková, FEI, Computer Science, Bachelor’s year 3 · +421 912 345 678 · English B2",
+                  `${s.userName}, FEI, Informatika 3. ročník Bc. · +421 912 345 678 · Angličtina B2`,
+                  `${s.userName}, FEI, Computer Science, Bachelor’s year 3 · +421 912 345 678 · English B2`,
                 ),
                 "/prihlaska/udaje",
               ],

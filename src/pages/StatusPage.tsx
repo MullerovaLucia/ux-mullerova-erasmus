@@ -4,9 +4,11 @@ import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { useLang } from "../state/Language";
+import { useAppState } from "../state/AppState";
 
 export function StatusPage() {
   const nav = useNavigate();
+  const { email } = useAppState();
   const { t } = useLang();
   const date = new Intl.DateTimeFormat(t("sk-SK", "en-GB"), {
     day: "numeric",
@@ -26,7 +28,7 @@ export function StatusPage() {
             </span>
             <span className="email-pill">
               <Icon name="info" size={17} />{" "}
-              {t("Potvrdenie prišlo na", "A confirmation was sent to")} ema.novakova@student.tuke.sk
+              {t("Potvrdenie prišlo na", "A confirmation was sent to")} {email}
             </span>
           </>
         }

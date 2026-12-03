@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { countryEn, partnerSchools } from "../data/mockData";
+
+// Ema študuje Bc., preto ponúkame len školy, ktoré majú zmluvu pre bakalársky stupeň.
+const bcSchools = partnerSchools.filter((x) => x.levels.includes("Bc."));
 import { Block, Button, Card, List, ListInput, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { InfoTip } from "../components/InfoTip";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
-import { Flag } from "../components/Flag";
 import { useLang } from "../state/Language";
 
 export function SchoolsPage() {
@@ -15,7 +17,7 @@ export function SchoolsPage() {
   const { t } = useLang();
   const s = useAppState();
   const [country, setCountry] = useState("Všetky krajiny");
-  const list = partnerSchools.filter(
+  const list = bcSchools.filter(
     (school) => country === "Všetky krajiny" || school.country === country,
   );
   const move = (from: number, to: number) =>
@@ -48,6 +50,12 @@ export function SchoolsPage() {
           <div className="section-head">
             <h2>{t("Partnerské školy FEI", "FEI partner schools")}</h2>
           </div>
+          <p className="schools-note">
+            {t(
+              `Zobrazené sú školy pre bakalárske štúdium (${bcSchools.length}).`,
+              `Showing schools for Bachelor’s studies (${bcSchools.length}).`,
+            )}
+          </p>
           <List strong inset>
             <ListInput
               label={t("Krajina", "Country")}
@@ -57,7 +65,9 @@ export function SchoolsPage() {
               onChange={(e) => setCountry(e.target.value)}
             >
               <option value="Všetky krajiny">{t("Všetky krajiny", "All countries")}</option>
-              {[...new Set(partnerSchools.map((x) => x.country))].map((x) => (
+              {[...new Set(bcSchools.map((x) => x.country))]
+                .sort((a, b) => a.localeCompare(b, "sk"))
+                .map((x) => (
                 <option key={x} value={x}>
                   {t(x, countryEn[x] ?? x)}
                 </option>
@@ -79,9 +89,8 @@ export function SchoolsPage() {
               return (
                 <ListItem
                   key={school.id}
-                  media={<Flag country={school.country} />}
                   title={school.name}
-                  subtitle={`${t(school.city, school.cityEn)}, ${t(school.country, countryEn[school.country])}`}
+                  subtitle={`${t(school.country, countryEn[school.country])} · ${school.code}`}
                   after={
                     <Button
                       small

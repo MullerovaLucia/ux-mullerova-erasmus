@@ -6,7 +6,7 @@ import { Button, List, ListInput, Tabbar, TabbarLink } from "konsta/react";
 import { ButtonListItem } from "./ButtonListItem";
 import { SecondaryButton, TextButton } from "./SecondaryButton";
 import { Icon } from "./Icon";
-import { useAppState } from "../state/AppState";
+import { initial, useAppState } from "../state/AppState";
 import { useLang } from "../state/Language";
 import { LanguageSwitch } from "./LanguageSwitch";
 
@@ -17,7 +17,7 @@ export function Layout() {
   const location = useLocation();
   const [popover, setPopover] = useState<"profile" | "notifications" | null>(null);
   const [editingEmail, setEditingEmail] = useState(false);
-  const [email, setEmail] = useState("ema.novakova@student.tuke.sk");
+  const { email, setEmail, userName, avatarColor } = state;
   const [draftEmail, setDraftEmail] = useState(email);
   // Profilová fotka: adresa vybraného obrázka (null = zobrazí sa písmeno E).
   const [photo, setPhoto] = useState<string | null>(null);
@@ -39,7 +39,14 @@ export function Layout() {
   const nav = [
     { to: "/prehlad", label: t("Prehľad", "Overview"), icon: "home" as const },
     { to: "/vyzvy", label: t("Výzvy", "Calls"), icon: "list" as const },
-    { to: applicationPath, label: t("Moja prihláška", "My application"), icon: "doc" as const },
+    { to: "/destinacie", label: t("Destinácie", "Destinations"), icon: "globe" as const },
+    {
+      to: applicationPath,
+      label: t("Moja prihláška", "My application"),
+      // Kratší názov pre spodnú lištu na mobile (4 položky sa musia zmestiť).
+      short: t("Prihláška", "Application"),
+      icon: "doc" as const,
+    },
   ];
   const anonymous = !state.loggedIn;
   useEffect(() => {
@@ -68,7 +75,7 @@ export function Layout() {
             <span>Erasmus+ TUKE</span>
           </button>
           <nav className="desktop-nav" aria-label={t("Hlavná navigácia", "Main navigation")}>
-            {(anonymous ? nav.slice(1, 2) : nav).map((item) => (
+            {(anonymous ? nav.slice(1, 3) : nav).map((item) => (
               <NavLink key={item.label} to={item.to}>
                 {item.label}
               </NavLink>
@@ -96,11 +103,12 @@ export function Layout() {
                 </button>
                 <button
                   className="avatar"
-                  aria-label={t("Profil Emy Novákovej", "Ema Nováková’s profile")}
+                  aria-label={`${t("Profil", "Profile")}: ${userName}`}
+                  style={photo ? undefined : { background: avatarColor }}
                   aria-expanded={popover === "profile"}
                   onClick={() => setPopover(popover === "profile" ? null : "profile")}
                 >
-                  {photo ? <CroppedPhoto src={photo} crop={crop} /> : "E"}
+                  {photo ? <CroppedPhoto src={photo} crop={crop} /> : initial(userName)}
                 </button>
               </>
             )}
@@ -141,15 +149,15 @@ export function Layout() {
           {popover === "profile" && (
             <div className="header-popover profile-popover" role="dialog" aria-label={t("Profil", "Profile")}>
               <div className="popover-head">
-                <span className="profile-photo">
+                <span className="profile-photo" style={photo ? undefined : { background: avatarColor }}>
                   {photo ? (
                     <CroppedPhoto src={photo} crop={crop} alt={t("Profilová fotka", "Profile photo")} />
                   ) : (
-                    <span aria-hidden="true">E</span>
+                    <span aria-hidden="true">{initial(userName)}</span>
                   )}
                 </span>
                 <span className="profile-name">
-                  <strong>Ema Nováková</strong>
+                  <strong>{userName}</strong>
                   <input
                     ref={photoInput}
                     className="sr-only"
@@ -240,7 +248,13 @@ export function Layout() {
                   </div>
                 </div>
               ) : (
-                <button className="profile-email" onClick={() => setEditingEmail(true)}>
+                <button
+                  className="profile-email"
+                  onClick={() => {
+                    setDraftEmail(email);
+                    setEditingEmail(true);
+                  }}
+                >
                   <span>{email}</span>
                   <Icon name="edit" size={17} />
                 </button>
@@ -310,7 +324,7 @@ export function Layout() {
                     navigate(item.to);
                   }}
                   icon={<Icon name={item.icon} />}
-                  label={item.label}
+                  label={"short" in item ? item.short : item.label}
                 />
               );
             })}
