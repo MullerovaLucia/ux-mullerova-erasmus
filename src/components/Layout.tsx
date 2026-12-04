@@ -316,8 +316,10 @@ export function Layout() {
           <nav className="footer-links" aria-label={t("Odkazy v päte", "Footer links")}>
             {/* Hlavička je prilepená hore, preto sa tu hlavné menu neopakuje. Tieto stránky ešte pribudnú. */}
             <a href="#faq">FAQ</a>
+            <a href="/vzory/kriteria_vyberu_studium.pdf" target="_blank" rel="noopener noreferrer">
+              {t("Kritériá výberu", "Selection criteria")}
+            </a>
             <a href="#postup">{t("Postup krok za krokom", "Step-by-step guide")}</a>
-            <a href="#dokumenty">{t("Dokumenty na stiahnutie", "Documents to download")}</a>
           </nav>
           <div className="footer-contact">
             <small>{t("Koordinátor Erasmus+ na FEI", "Erasmus+ coordinator at FEI")}</small>

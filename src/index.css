@@ -3234,3 +3234,282 @@ footer.site-footer a:hover {
 .selection > p {
   margin-bottom: 4px;
 }
+
+/* ---------- Údaje: jednotné časti s nadpismi, menej miesta hore ---------- */
+.data-form {
+  padding-top: 0 !important;
+}
+.data-form > .k-block-title:first-of-type,
+.data-form > .form-error + .k-block-title {
+  margin-top: 0 !important;
+}
+.data-form .k-block-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 28px !important;
+  margin-bottom: 0 !important; /* Konsta dáva -24 px, čo by nadpis prekrylo kartou */
+  font-size: 15px;
+  font-weight: 650;
+  color: #2e1f15;
+}
+.data-form .k-list {
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
+}
+.data-required-note {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.data-note {
+  margin: 10px 16px 0;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.cert-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f3ebe2;
+  color: #4a3423;
+}
+.cert-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.radio-group {
+  margin: 0 !important;
+}
+/* Tlačidlo Hotovo rovnako široké ako karty nad ním. */
+.data-form .form-actions {
+  margin-inline: 16px;
+}
+
+/* ---------- Prílohy: náhľad súboru v okne ---------- */
+.file-preview {
+  margin: 0 16px;
+}
+.file-preview img,
+.file-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(60vh, 520px);
+  border: 1px solid #e5d9cc;
+  border-radius: 12px;
+  background: #f6f1eb;
+}
+.file-preview img {
+  object-fit: contain;
+}
+.file-preview-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-weight: 600;
+  word-break: break-all;
+}
+.file-preview-name small {
+  margin-left: auto;
+  flex: none;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+/* Chyba pri tlačidle Hotovo + odkaz na chýbajúce pole */
+.data-form .form-error {
+  margin-top: 24px !important;
+  margin-bottom: 0 !important;
+}
+.error-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.form-actions {
+  align-items: center;
+  gap: 16px;
+}
+.actions-hint {
+  color: var(--secondary);
+  font-size: 14px;
+}
+.attach-actions .primary-button {
+  width: auto !important;
+  min-width: 200px;
+  padding-inline: 32px !important;
+}
+
+/* ---------- Prílohy: pomoc k dokumentom a ukážky ---------- */
+.doc-help {
+  display: block;
+  max-width: 230px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+@media (max-width: 600px) {
+  .doc-help {
+    max-width: 120px;
+    font-size: 13px;
+  }
+}
+.doc-help a,
+.doc-help button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.sample {
+  margin: 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.sample-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f3ebe2;
+  font-size: 14px;
+}
+.sample ol {
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.sample table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.sample th,
+.sample td {
+  border: 1px solid #e5d9cc;
+  padding: 8px;
+  text-align: left;
+}
+.sample th {
+  background: #f6f1eb;
+}
+/* Okno s jedným tlačidlom (Zavrieť): tlačidlo na celú šírku a s medzerou od obsahu. */
+.modal-actions > :only-child {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.sample + .modal-actions,
+.file-preview + .modal-actions {
+  margin-top: 18px;
+}
+
+/* Chýbajúce povinné pole: len červený popisok, bez ďalšieho textu pod poľom. */
+.k-list-input:has(.input-missing) .text-xs:first-child {
+  color: #c0392b;
+}
+/* Zameranie (focus) v poliach formulára: namiesto rámčeka cez popisky zhnedne popisok poľa. */
+.k-list-input input:focus-visible,
+.k-list-input textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.k-list-input:has(input:focus-visible, textarea:focus-visible) .text-xs:first-child {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.cert-note a {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Odkaz na podrobné kritériá pod zoznamom kritérií */
+.criteria-link {
+  margin: 10px 16px 0;
+  font-size: 15px;
+}
+.criteria-link a {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Krajiny vo výzve: biele štítky s vlajkou (ako filter vo výbere škôl), nie sivé. */
+.dest-chips-card .chips .k-chip {
+  gap: 7px;
+  background: #fff !important;
+  border: 1px solid #e5d9cc;
+  color: #2e1f15;
+}
+.dest-chips-card .chips .k-chip:hover {
+  background: #f6f1eb !important;
+}
+.dest-chips-card .chips {
+  margin-top: 14px;
+}
+/* Karta krajín bez úvodnej vety: štítky hneď hore. */
+.dest-chips-card .chips:first-child {
+  margin-top: 0;
+}
+/* Karta krajín nesmie zasahovať do nadpisu „Kam môžeš ísť z FEI“ (Konsta dáva nadpisu záporný spodný okraj). */
+.k-block-title + .dest-chips-card {
+  margin-top: 26px !important;
+}
+
+/* Pripomienka: voľby ako pilulky (namiesto systémových rozbaľovacích zoznamov). */
+.reminder-group {
+  margin: 8px 16px 18px;
+}
+.reminder-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #2e1f15;
+}
+.reminder-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Pilulka na výber (použitá v pripomienke) */
+.country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e5d9cc;
+  border-radius: 999px;
+  background: #fff;
+  color: #2e1f15;
+  font-size: 15px;
+  cursor: pointer;
+}
+.country-chip:hover {
+  background: #f6f1eb;
+}
+.country-chip[aria-pressed="true"],
+.country-chip[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.country-chip:focus-visible {
+  outline: 3px solid rgba(139, 94, 52, 0.4);
+  outline-offset: 2px;
+}

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState, type UploadedDocument } from "../state/AppState";
 import { requiredDocuments } from "../data/mockData";
-import { Block, Card, List, ListItem } from "konsta/react";
+import { Card, List, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { InfoTip } from "../components/InfoTip";
@@ -10,6 +10,7 @@ import { PageHero } from "../components/PageHero";
 import { ApplicationSteps } from "../components/ApplicationSteps";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
+import { DocHelp, SampleContent } from "../components/DocHelp";
 import { useLang } from "../state/Language";
 
 // Vybraný súbor pred potvrdením. Pri chybe si pamätáme príponu (ext) a veľkosť nad limit (tooBigMb),
@@ -27,6 +28,10 @@ export function AttachmentsPage() {
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [pending, setPending] = useState<PendingFile | null>(null);
   const [fileError, setFileError] = useState<PendingFile | null>(null);
+  // Otvorená ukážka (motivačný list / študijný plán).
+  const [sample, setSample] = useState<"motivation" | null>(null);
+  // Už nahratý dokument, ktorý si študent práve prezerá.
+  const [viewing, setViewing] = useState<UploadedDocument | null>(null);
   const uploaded = Object.keys(s.documents).length;
   const choose = (key: string, file?: File) => {
     if (!file) return;
@@ -35,7 +40,13 @@ export function AttachmentsPage() {
     setPending({
       key,
       name: file.name,
-      size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
+      size:
+        file.size < 1024 * 1024
+          ? `${Math.max(1, Math.round(file.size / 1024))} kB`
+          : `${(file.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB`,
+      // Dočasná adresa súboru v prehliadači – vďaka nej vieme ukázať náhľad (nič sa neodosiela na server).
+      url: URL.createObjectURL(file),
+      type: file.type,
       invalid,
       ext,
       tooBigMb: file.size > 5 * 1024 * 1024 ? Math.round(file.size / 1024 / 1024) : undefined,
@@ -48,10 +59,12 @@ export function AttachmentsPage() {
       setPending(null);
       return;
     }
-    s.setDocuments({ ...s.documents, [pending.key]: { name: pending.name, size: pending.size } });
+    s.setDocuments({
+      ...s.documents,
+      [pending.key]: { name: pending.name, size: pending.size, url: pending.url, type: pending.type },
+    });
     setPending(null);
   };
-  const missing = requiredDocuments.find((d) => !s.documents[d.id]);
   const errorMessage = (f: PendingFile) => {
     const allowed = ["pdf", "jpg", "jpeg", "png"].includes(f.ext ?? "");
     const parts = [
@@ -67,14 +80,7 @@ export function AttachmentsPage() {
         back={{ to: "/prihlaska", label: t("Prihláška", "Application") }}
         aside={<ApplicationSteps current={2} />}
         title={t("Prílohy", "Attachments")}
-        subtitle={
-          <>
-            {t("Súbory PDF, JPG alebo PNG, najviac 5 MB.", "PDF, JPG or PNG files, up to 5 MB.")}{" "}
-            <span className="progress-label">
-              {t(`Nahraté ${uploaded} z 5 povinných`, `${uploaded} of 5 required uploaded`)}
-            </span>
-          </>
-        }
+        subtitle={t("Súbory PDF, JPG alebo PNG, najviac 5 MB.", "PDF, JPG or PNG files, up to 5 MB.")}
       />
       <div className="page content">
         <Card className="attachments" contentWrap={false}>
@@ -92,12 +98,6 @@ export function AttachmentsPage() {
             </div>
             <b>{t(`${uploaded} z 5 nahraté`, `${uploaded} of 5 uploaded`)}</b>
           </div>
-          {missing && (
-            <Block strong inset className="form-error">
-              <Icon name="info" /> {t("Chýba dokument", "Missing document")}:{" "}
-              {t(missing.title, missing.en.title)}.
-            </Block>
-          )}
           <List strong inset dividers>
             {requiredDocuments.map((doc) => {
               const upload = s.documents[doc.id];
@@ -121,6 +121,8 @@ export function AttachmentsPage() {
                     </span>
                   }
                   title={t(doc.title, doc.en.title)}
+                  // Vzor / rada k dokumentu vpravo v riadku
+                  after={!failed ? <DocHelp id={doc.id} onSample={setSample} /> : undefined}
                   text={
                     failed ? (
                       <>
@@ -158,7 +160,9 @@ export function AttachmentsPage() {
                           choose(doc.id, e.target.files?.[0]);
                         }}
                       />
-                      {upload && !failed && <TextButton>{t("Stiahnuť", "Download")}</TextButton>}
+                      {upload && !failed && (
+                        <TextButton onClick={() => setViewing(upload)}>{t("Zobraziť", "View")}</TextButton>
+                      )}
                       {upload && !failed ? (
                         <TextButton onClick={() => inputRefs.current[doc.id]?.click()}>
                           {t("Zmeniť", "Change")}
@@ -176,45 +180,42 @@ export function AttachmentsPage() {
               );
             })}
           </List>
-          <TextButton
-            onClick={() =>
-              setPending({
-                key: "language",
-                name: "certifikat.h",
-                size: "12 MB",
-                invalid: true,
-                ext: "h",
-                tooBigMb: 12,
-              })
-            }
-          >
-            {t("Vyskúšať problémový súbor certifikat.h", "Try the problem file certifikat.h")}
-          </TextButton>
-          <div className="form-actions">
-            <PrimaryButton
-              disabled={uploaded < 5}
-              onClick={() => {
-                if (uploaded === 5) nav("/prihlaska");
-              }}
-            >
+          {/* Hotovo je aktívne až po nahratí všetkých 5 dokumentov. Vedľa neho je tichá poznámka prečo
+              (rovnako ako na stránke Prihláška pri „Skontrolovať a odoslať“). */}
+          <div className="form-actions attach-actions">
+            {uploaded < 5 && (
+              <span className="actions-hint">
+                {t(`Nahraj všetkých 5 dokumentov (zatiaľ ${uploaded}).`, `Upload all 5 documents (${uploaded} so far).`)}
+              </span>
+            )}
+            <PrimaryButton disabled={uploaded < 5} onClick={() => nav("/prihlaska")}>
               {t("Hotovo", "Done")}
             </PrimaryButton>
           </div>
         </Card>
       </div>
+      {sample && (
+        <Modal
+          title={t("Ukážka: motivačný list", "Example: motivation letter")}
+          onClose={() => setSample(null)}
+        >
+          <SampleContent />
+          <div className="modal-actions">
+            <PrimaryButton onClick={() => setSample(null)}>{t("Zavrieť", "Close")}</PrimaryButton>
+          </div>
+        </Modal>
+      )}
+      {viewing && (
+        <Modal title={viewing.name} onClose={() => setViewing(null)}>
+          <FilePreview file={viewing} />
+          <div className="modal-actions">
+            <PrimaryButton onClick={() => setViewing(null)}>{t("Zavrieť", "Close")}</PrimaryButton>
+          </div>
+        </Modal>
+      )}
       {pending && (
         <Modal title={t("Náhľad súboru", "File preview")} onClose={() => setPending(null)}>
-          <List strong inset>
-            <ListItem
-              media={
-                <span className="icon-tile primary" aria-hidden="true">
-                  <Icon name="doc" />
-                </span>
-              }
-              title={pending.name}
-              after={pending.size}
-            />
-          </List>
+          <FilePreview file={pending} />
           <p className="preview-question">
             {t("Je dokument celý a čitateľný?", "Is the document complete and readable?")}
           </p>
@@ -233,5 +234,26 @@ export function AttachmentsPage() {
         </Modal>
       )}
     </>
+  );
+}
+
+// Náhľad súboru: obrázok sa ukáže priamo, PDF vo vloženom prehliadači PDF.
+// Pri inom formáte (alebo ak náhľad nie je k dispozícii) ostane len názov a veľkosť.
+function FilePreview({ file }: { file: UploadedDocument & { invalid?: boolean } }) {
+  const { t } = useLang();
+  const isImage = file.type?.startsWith("image/");
+  const isPdf = file.type === "application/pdf";
+  return (
+    <div className="file-preview">
+      {file.url && !file.invalid && isImage && <img src={file.url} alt={t("Náhľad súboru", "File preview")} />}
+      {file.url && !file.invalid && isPdf && (
+        <iframe src={file.url} title={t("Náhľad súboru PDF", "PDF preview")} />
+      )}
+      <p className="file-preview-name">
+        <Icon name="doc" size={18} />
+        <span>{file.name}</span>
+        <small>{file.size}</small>
+      </p>
+    </div>
   );
 }

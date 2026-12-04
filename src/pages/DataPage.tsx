@@ -14,6 +14,8 @@ export function DataPage() {
   const s = useAppState();
   const [phone, setPhone] = useState("");
   const [attempted, setAttempted] = useState(false);
+  // Ako študent doloží jazykovú úroveň: sebahodnotenie alebo certifikát.
+  const [proof, setProof] = useState<"self" | "cert">("self");
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setAttempted(true);
@@ -35,13 +37,8 @@ export function DataPage() {
       />
       <div className="page content">
         <form className="data-form" onSubmit={submit} noValidate>
-          {attempted && !phone && (
-            <Block strong inset className="form-error" role="alert">
-              <Icon name="info" />{" "}
-              {t("Ešte treba vyplniť 1 povinné pole.", "1 required field still needs to be filled in.")}
-            </Block>
-          )}
-          <BlockTitle>{t("Tvoje údaje", "Your details")}</BlockTitle>
+          {/* 1. Údaje z TUKE – len na kontrolu */}
+          <BlockTitle>{t("Údaje z TUKE", "Details from TUKE")}</BlockTitle>
           <List strong inset>
             <ListItem header={t("Meno a priezvisko", "Full name")} title={s.userName} />
             <ListItem
@@ -55,18 +52,20 @@ export function DataPage() {
             <ListItem header={t("Vážený študijný priemer", "Weighted grade average")} title="95,48" />
             <ListItem header="E-mail" title={s.email} />
           </List>
-          <Block className="help">
-            <p>
-              {t("Nesedí niečo?", "Something wrong?")}{" "}
-              <a href="mailto:studijne.fei@tuke.sk">
-                {t("Napíš študijnému oddeleniu", "Write to the study department")}
-              </a>
-            </p>
-            <p>
-              {t("Polia s", "Fields marked with")} <span className="required">*</span>{" "}
-              {t("sú povinné.", "are required.")}
-            </p>
-          </Block>
+          <p className="data-note">
+            {t("Nesedí niečo?", "Something wrong?")}{" "}
+            <a href="mailto:studijne.fei@tuke.sk">
+              {t("Napíš študijnému oddeleniu", "Write to the study department")}
+            </a>
+          </p>
+
+          {/* 2. Čo treba doplniť – telefón a jazyk, všetko v jednej karte */}
+          <BlockTitle>
+            {t("Doplň", "Fill in")}
+            <span className="data-required-note">
+              <span className="required">*</span> {t("povinné", "required")}
+            </span>
+          </BlockTitle>
           <List strong inset>
             <ListInput
               label={
@@ -80,7 +79,8 @@ export function DataPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              error={attempted && !phone ? t("Vyplň telefónne číslo.", "Fill in your phone number.") : undefined}
+              // Chýbajúce pole len zafarbíme načerveno – text chyby je pri tlačidle Hotovo.
+              inputClassName={attempted && !phone ? "input-missing" : undefined}
               inputId="phone"
             />
             <ListInput
@@ -108,27 +108,66 @@ export function DataPage() {
               <option>C1</option>
             </ListInput>
           </List>
+
+          {/* 3. Doloženie úrovne – rovnaký nadpis ako ostatné časti, nie odsadený text */}
           <fieldset className="radio-group">
-            <legend>
-              {t("Ako vieš úroveň doložiť?", "How can you prove your level?")}{" "}
-              <span className="required">*</span>
-            </legend>
+            <legend className="sr-only">{t("Ako vieš úroveň doložiť?", "How can you prove your level?")}</legend>
+            <BlockTitle aria-hidden="true">
+              <span>
+                {t("Ako vieš úroveň doložiť?", "How can you prove your level?")} <span className="required">*</span>
+              </span>
+            </BlockTitle>
             <List strong inset>
               <ListItem
                 label
                 title={t("Sebahodnotenie", "Self-assessment")}
-                media={<Radio name="language" defaultChecked />}
+                media={
+                  <Radio name="language" checked={proof === "self"} onChange={() => setProof("self")} />
+                }
               />
               <ListItem
                 label
                 title={t("Mám jazykový certifikát", "I have a language certificate")}
-                media={<Radio name="language" />}
+                media={<Radio name="language" checked={proof === "cert"} onChange={() => setProof("cert")} />}
               />
             </List>
+            {/* Pri sebahodnotení odkaz na európsku tabuľku úrovní A1–C2 (Europass). */}
+            {proof === "self" && (
+              <p className="data-note cert-note">
+                <Icon name="info" size={17} />
+                <span>
+                  {t("Svoju úroveň si urči podľa ", "Determine your level using the ")}
+                  <a
+                    href="https://europass.europa.eu/en/common-european-framework-reference-language-skills"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("tabuľky úrovní A1–C2 ↗", "A1–C2 self-assessment grid ↗")}
+                  </a>
+                  .
+                </span>
+              </p>
+            )}
+            {/* Pri certifikáte vysvetlíme, aký môže byť (erasmus.tuke.sk – Ako sa prihlásiť; „maturita sa nepočíta“
+                je z Kritérií výberu FEI pre študijný pobyt). */}
+            {proof === "cert" && (
+              <p className="data-note cert-note">
+                <Icon name="info" size={17} />
+                <span>
+                  {t(
+                    "Certifikát musí dokladať znalosť jazyka, v ktorom budeš na mobilite študovať – napr. Cambridge (FCE, CAE), IELTS, TOEFL alebo štátna jazyková skúška. Maturitné vysvedčenie sa za certifikát nepovažuje. Nahráš ho v časti Prílohy.",
+                    "The certificate must prove your knowledge of the language you will study in during the mobility – e.g. Cambridge (FCE, CAE), IELTS, TOEFL or a state language exam. A school-leaving certificate is not accepted as a certificate. You upload it in the Attachments part.",
+                  )}
+                </span>
+              </p>
+            )}
           </fieldset>
+
+          {/* 4. Nepovinné */}
+          <BlockTitle>{t("Aktivity (nepovinné)", "Activities (optional)")}</BlockTitle>
           <List strong inset>
             <ListInput
-              label={t("Aktivity (nepovinné)", "Activities (optional)")}
+              label={t("Čomu sa venuješ popri škole", "What you do besides your studies")}
               type="textarea"
               placeholder={t(
                 "Napr. dobrovoľníctvo, súťaže, reprezentácia univerzity",
@@ -137,6 +176,22 @@ export function DataPage() {
               inputClassName="min-h-24"
             />
           </List>
+          {/* Chyba sa ukáže pri tlačidle Hotovo – tam, kde študent práve je. Odkaz ho presunie k poľu. */}
+          {attempted && !phone && (
+            <Block strong inset className="form-error" role="alert">
+              <Icon name="info" />
+              <span>
+                {t("Ešte treba vyplniť telefónne číslo.", "Your phone number still needs to be filled in.")}{" "}
+                <button
+                  type="button"
+                  className="error-link"
+                  onClick={() => document.getElementById("phone")?.focus()}
+                >
+                  {t("Prejsť na pole", "Go to the field")}
+                </button>
+              </span>
+            </Block>
+          )}
           <div className="form-actions">
             <PrimaryButton type="submit">{t("Hotovo", "Done")}</PrimaryButton>
           </div>

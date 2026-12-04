@@ -3,7 +3,8 @@ import { createContext, useContext, useMemo, useState } from "react";
 import type { PartnerSchool } from "../data/partners";
 
 export type School = PartnerSchool;
-export type UploadedDocument = { name: string; size: string };
+// url = dočasná adresa súboru v prehliadači (na náhľad), type = typ súboru (napr. application/pdf).
+export type UploadedDocument = { name: string; size: string; url?: string; type?: string };
 
 // Používateľ: meno zadané pri prihlásení (ak nič, použije sa testovacia Ema Nováková).
 export const DEFAULT_NAME = "Ema Nováková";
@@ -102,12 +103,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [submitted, setSubmitted] = useState(false);
   const [schools, setSchools] = useState<School[]>([]);
   const [dataComplete, setDataComplete] = useState(false);
-  const [documents, setDocuments] = useState<Record<string, UploadedDocument>>({
-    cv: { name: "cv.pdf", size: "240 kB" },
-    motivation: { name: "motivacny_list.pdf", size: "180 kB" },
-    transcript: { name: "vypis_znamok.pdf", size: "1,1 MB" },
-    plan: { name: "studijny_plan.pdf", size: "320 kB" },
-  });
+  // Na začiatku nie je nahratý žiadny dokument – študent nahrá všetkých 5 sám.
+  const [documents, setDocuments] = useState<Record<string, UploadedDocument>>({});
   const [notifications, setNotifications] = useState(1);
   const [newCall, setNewCall] = useState(false);
   const [userName, setUserName] = useState(DEFAULT_NAME);
