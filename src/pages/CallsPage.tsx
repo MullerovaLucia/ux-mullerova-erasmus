@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { calls, dateEn, filterLabels } from "../data/mockData";
-import { Badge, Button, Card, Checkbox, List, ListItem } from "konsta/react";
+import { Badge, Button, Card, List, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { ButtonListItem } from "../components/ButtonListItem";
@@ -18,22 +18,23 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
   const { t } = useLang();
   // Hodnoty filtrov sú uložené po slovensky, zobrazujú sa v aktuálnom jazyku.
   const label = (value: string) => t(value, filterLabels[value] ?? value);
-  const [type, setType] = useState(emptyScenario ? "Študijný pobyt" : "Všetky");
   const [status, setStatus] = useState(emptyScenario ? "Otvorené" : "Všetky");
-  const [activeFilter, setActiveFilter] = useState<"type" | "status" | null>(null);
+  const [activeFilter, setActiveFilter] = useState<"status" | null>(null);
   const [notify, setNotify] = useState(false);
+  // Kanály upozornenia na novú výzvu (dá sa vybrať viac).
+  const [channels, setChannels] = useState<string[]>(["bell", "mail"]);
   const [savedAlert, setSavedAlert] = useState(false);
   const anonymous = !state.loggedIn;
   const filtered = emptyScenario
     ? []
     : calls.filter(
         (c) =>
-          (type === "Všetky" || c.type === type) && (status === "Všetky" || c.status === status),
+          status === "Všetky" || c.status === status,
       );
   // Escape zatvorí výber filtra a fokus sa vráti na tlačidlo filtra.
   useEffect(() => {
     if (!activeFilter) return;
-    const id = activeFilter === "type" ? "filter-type" : "filter-status";
+    const id = "filter-status";
     const first = setTimeout(
       () => (document.querySelector(".filter-popover button") as HTMLElement | null)?.focus(),
       50,
@@ -67,7 +68,7 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
         subtitle={
           anonymous || emptyScenario
             ? undefined
-            : t("Nájdi si študijný pobyt alebo krátkodobý BIP.", "Find a study stay or a short-term BIP.")
+            : t("Semestrálny alebo ročný pobyt na partnerskej univerzite.", "A semester or year-long stay at a partner university.")
         }
       />
       <div className="page content enter calls-page">
@@ -75,21 +76,6 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
           <div className="filter-summary">
             {/* Filtre ako dve „pilulky“ vedľa seba (iOS štýl), počet výziev vpravo. */}
             <div className="filter-pills" role="group" aria-label={t("Filtre výziev", "Call filters")}>
-              <Button
-                tonal
-                rounded
-                inline
-                className="filter-pill"
-                id="filter-type"
-                aria-haspopup="true"
-                aria-expanded={activeFilter === "type"}
-                onClick={() => setActiveFilter(activeFilter === "type" ? null : "type")}
-              >
-                <span className="filter-pill-label">{t("Typ", "Type")}:</span> {label(type)}
-                <span aria-hidden="true" className="filter-pill-chev">
-                  <Icon name="chevron" size={14} />
-                </span>
-              </Button>
               <Button
                 tonal
                 rounded
@@ -114,7 +100,7 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                     // Ponuka začína presne pod tlačidlom, ktoré ju otvorilo.
                     style={{
                       left:
-                        (document.getElementById(activeFilter === "type" ? "filter-type" : "filter-status")
+                        (document.getElementById("filter-status")
                           ?.offsetLeft ?? 0) + "px",
                     }}
                     role="dialog"
@@ -125,11 +111,8 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                     }
                   >
                     <List strong inset className="filter-options">
-                      {(activeFilter === "type"
-                        ? ["Všetky", "Študijný pobyt", "BIP"]
-                        : ["Všetky", "Otvorené", "Zatvorené"]
-                      ).map((value) => {
-                        const selected = activeFilter === "type" ? type === value : status === value;
+                      {["Všetky", "Otvorené", "Zatvorené"].map((value) => {
+                        const selected = status === value;
                         return (
                           <ButtonListItem
                             key={value}
@@ -138,8 +121,7 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                             pressed={selected}
                             after={selected ? <Icon name="check" size={20} /> : undefined}
                             onClick={() => {
-                              if (activeFilter === "type") setType(value);
-                              else setStatus(value);
+                              setStatus(value);
                               setActiveFilter(null);
                             }}
                           />
@@ -196,10 +178,9 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                 titleWrapClassName: "call-title-wrap",
                 chevron: false,
                 media: (
-                  // Ikona podľa typu výzvy (stav už ukazuje štítok vpravo):
-                  // študijný pobyt = čiapka, BIP = lietadlo. Zatvorené výzvy sú sivé.
+                  // Ikona študijného pobytu (čiapka); zatvorené výzvy sú sivé.
                   <span className={`icon-tile ${open ? "soft" : "gray"}`} aria-hidden="true">
-                    <Icon name={call.type === "BIP" ? "plane" : "cap"} />
+                    <Icon name="cap" />
                   </span>
                 ),
               };
@@ -212,12 +193,14 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
           </List>
         ) : (
           <Card className="empty-state" contentWrap={false}>
+            {/* Obrázok vľavo, text a tlačidlá vpravo – celé je viditeľné naraz bez posúvania. */}
             <CityIllustration small />
+            <div className="empty-body">
             <h2>{t("Výzva na študijný pobyt zatiaľ nie je vyhlásená", "No study stay call has been announced yet")}</h2>
             <p>
               {t(
-                "Minulý rok bola vyhlásená 25. 2. Upozorníme ťa, keď bude nová.",
-                "Last year it was announced on 25 February. We will let you know when a new one is out.",
+                "Minulý rok bola vyhlásená 25. 2.",
+                "Last year it was announced on 25 February.",
               )}
             </p>
             <div>
@@ -235,6 +218,7 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                 {t("Zobraziť zatvorené", "Show closed")}
               </SecondaryButton>
             </div>
+            </div>
             {savedAlert && (
               <TextButton onClick={announce}>
                 {t("Simulovať vyhlásenie novej výzvy", "Simulate a new call announcement")}
@@ -248,33 +232,42 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
           title={t("Upozorniť ma na novú výzvu", "Notify me about a new call")}
           onClose={() => setNotify(false)}
         >
-          <div className="modal-icon">
-            <Icon name="bell" size={30} />
+          {/* Rovnaký štýl ako pripomienka termínu: kanály ako pilulky, dá sa vybrať aj viac naraz. */}
+          <div className="reminder-group" role="group" aria-labelledby="notify-how">
+            <span className="reminder-label" id="notify-how">
+              {t("Ako ťa máme upozorniť", "How should we notify you")}
+            </span>
+            <div className="reminder-options">
+              {[
+                ["bell", t("Zvonček v portáli", "Bell in the portal")],
+                ["mail", "E-mail"],
+                ["sms", "SMS"],
+              ].map(([value, text]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className="country-chip"
+                  aria-pressed={channels.includes(value)}
+                  onClick={() =>
+                    setChannels((old) => (old.includes(value) ? old.filter((x) => x !== value) : [...old, value]))
+                  }
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
           </div>
-          <p>
-            {t(
-              "Upozorníme ťa, keď bude vyhlásená nová výzva na študijný pobyt.",
-              "We will let you know when a new study stay call is announced.",
-            )}
-          </p>
-          <List strong inset>
-            <ListItem groupTitle title={t("Ako", "How")} />
-            <ListItem
-              label
-              title={t("Zvonček v portáli", "Bell in the portal")}
-              media={<Checkbox defaultChecked />}
-            />
-            <ListItem label title="E-mail" media={<Checkbox defaultChecked />} />
-            <ListItem label title="SMS" media={<Checkbox />} />
-          </List>
+          <div className="modal-actions">
           <PrimaryButton
+            disabled={channels.length === 0}
             onClick={() => {
               setSavedAlert(true);
               setNotify(false);
             }}
           >
-            {t("Zapnúť", "Turn on")}
+            {t("Zapnúť upozornenie", "Turn on notification")}
           </PrimaryButton>
+          </div>
         </Modal>
       )}
     </>

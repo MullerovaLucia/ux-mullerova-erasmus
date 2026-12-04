@@ -16,9 +16,6 @@ export function EmptyApplicationPage() {
           <b>{t("Najbližšie termíny:", "Next deadlines:")}</b>
           <ul>
             <li>
-              BIP – {t("do", "by")} <strong>{t("13. 11. 2026", "13 Nov 2026")}</strong>
-            </li>
-            <li>
               {t("Študijný pobyt", "Study stay")} – {t("do", "by")}{" "}
               <strong>{t("10. 3. 2027", "10 Mar 2027")}</strong>
             </li>

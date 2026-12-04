@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BlockTitle, Button, Card } from "konsta/react";
 import { requiredDocuments } from "../data/mockData";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { TextButton } from "../components/SecondaryButton";
 import { Icon } from "../components/Icon";
 import { InfoTip } from "../components/InfoTip";
 import { Slideshow } from "../components/Slideshow";
@@ -85,10 +86,13 @@ const phaseNeeds = [
 export function OverviewPage() {
   const nav = useNavigate();
   // Bez prihlásenia nevieme, kto je používateľ – zobrazí sa všeobecná verzia bez mena a bez aktuálneho kroku.
-  const { loggedIn, userName, simStage } = useAppState();
+  const appState = useAppState();
+  const { loggedIn, userName, simStage, submitted, schools } = appState;
   // Simulovaný čas (Testovací režim): ktorá fáza (0–3) a ktorý krok fázy 1 (0–2) je aktuálny.
-  const activePhase = simStage <= 2 ? 0 : simStage - 2;
-  const activeStep = simStage <= 2 ? simStage : -1;
+  // Po odoslaní prihlášky je študent aspoň v kroku 1b (Výberové konanie), aj keď simulovaný čas nikto neposunul.
+  const stage = submitted ? Math.max(simStage, 1) : simStage;
+  const activePhase = stage <= 2 ? 0 : stage - 2;
+  const activeStep = stage <= 2 ? stage : -1;
   const stageText = [
     ["Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.", "You have no mobility yet. Let’s start with the application."],
     ["Prihlášku si odoslala. Fakulta ju teraz posudzuje.", "You have submitted your application. The faculty is assessing it."],
@@ -96,7 +100,7 @@ export function OverviewPage() {
     ["Si nominovaná. Priprav sa na odchod.", "You are nominated. Get ready to leave."],
     ["Si na mobilite. Užívaj si ju!", "You are on your mobility. Enjoy it!"],
     ["Mobilita skončila. Ešte odovzdaj potvrdenia.", "Your mobility is over. Hand in the confirmations."],
-  ][simStage];
+  ][stage];
   const { t } = useLang();
   // Ktoré karty majú rozbalený zoznam (každá sa rozbaľuje samostatne).
   const [openKeys, setOpenKeys] = useState<string[]>([]);
@@ -136,41 +140,77 @@ export function OverviewPage() {
         <Slideshow />
       </section>
 
-      <Card outline className="call-cta" contentWrap={false}>
-        <div>
-          <span className="icon-tile primary" aria-hidden="true">
-            <Icon name="plane" />
-          </span>
+      {/* Po odoslaní prihlášky už nevoláme „prihlás sa“, ale ukážeme stav prihlášky. */}
+      {submitted ? (
+        <Card outline className="call-cta" contentWrap={false}>
           <div>
-            <p className="eyebrow">Erasmus+ 2027/28</p>
-            <h2>{t("Prihlasovanie je otvorené", "Applications are open")}</h2>
-            <p>
-              {t("Študijný pobyt – do 10. 3. 2027", "Study stay – by 10 March 2027")}{" "}
-              <InfoTip>
-                {t(
-                  "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí.",
-                  "A semester or year-long study stay at a partner university abroad.",
-                )}
-              </InfoTip>
-              <br />
-              {t("BIP (krátkodobý pobyt) – do 13. 11. 2026", "BIP (short-term stay) – by 13 November 2026")}{" "}
-              <InfoTip>
-                {t(
-                  "Krátkodobý pobyt s kratším postupom – podmienky nájdeš priamo vo výzve.",
-                  "A short-term stay with a shorter process – you will find the conditions in the call.",
-                )}
-              </InfoTip>
-            </p>
+            <span className="icon-tile green" aria-hidden="true">
+              <Icon name="check" />
+            </span>
+            <div>
+              <p className="eyebrow">Erasmus+ 2027/28</p>
+              {/* Text podľa simulovaného času: posudzuje sa → vybraná → nominovaná. */}
+              <h2>
+                {stage <= 1
+                  ? t("Prihláška je odoslaná", "Your application is submitted")
+                  : stage === 2
+                    ? t("Fakulta ťa vybrala", "The faculty has selected you")
+                    : t("Si nominovaná", "You are nominated")}
+              </h2>
+              <p>
+                {stage <= 1
+                  ? t("Fakulta ju teraz posudzuje. Výsledok dostaneš aj e-mailom.", "The faculty is assessing it. You will also get the result by e-mail.")
+                  : t(
+                      `${stage === 2 ? "Nominuje ťa na" : "Partnerská škola:"} ${schools[0]?.name ?? ""}.`,
+                      `${stage === 2 ? "You are being nominated to" : "Partner school:"} ${schools[0]?.name ?? ""}.`,
+                    )}
+              </p>
+            </div>
           </div>
-        </div>
-        <PrimaryButton onClick={() => nav("/vyzvy")}>{t("Vybrať výzvu a prihlásiť sa", "Choose a call and apply")}</PrimaryButton>
-      </Card>
+          <div className="cta-actions">
+            <PrimaryButton onClick={() => nav("/prihlaska/stav")}>{t("Pozrieť stav prihlášky", "View application status")}</PrimaryButton>
+            <TextButton
+              onClick={async () => {
+                const { downloadApplication } = await import("../utils/applicationPdf");
+                await downloadApplication(appState);
+              }}
+            >
+              {t("Stiahnuť prihlášku (PDF)", "Download application (PDF)")}
+            </TextButton>
+          </div>
+        </Card>
+      ) : (
+      <Card outline className="call-cta" contentWrap={false}>
+          <div>
+            <span className="icon-tile primary" aria-hidden="true">
+              <Icon name="plane" />
+            </span>
+            <div>
+              <p className="eyebrow">Erasmus+ 2027/28</p>
+              <h2>{t("Prihlasovanie je otvorené", "Applications are open")}</h2>
+              <p>
+                {t("Študijný pobyt – do 10. 3. 2027", "Study stay – by 10 March 2027")}{" "}
+                <InfoTip>
+                  {t(
+                    "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí.",
+                    "A semester or year-long study stay at a partner university abroad.",
+                  )}
+                </InfoTip>
+
+              </p>
+            </div>
+          </div>
+          <PrimaryButton onClick={() => nav("/vyzvy")}>{t("Vybrať výzvu a prihlásiť sa", "Choose a call and apply")}</PrimaryButton>
+        </Card>
+      )}
 
       <BlockTitle large>{t("Fáza 1: Prihláška a výber", "Phase 1: Application and selection")}</BlockTitle>
       <div className="step-cards">
         {applicationSteps.map((s, i) => {
           const key = `step-${i}`;
           const current = loggedIn && i === activeStep;
+          // Hotový krok (pred aktuálnym) má namiesto čísla olivovú fajku.
+          const done = loggedIn && (activeStep === -1 || i < activeStep);
           // Obsah máme len tam, kde ho aplikácia pozná: pri Prihláške dokumenty (dajú sa odškrtnúť),
           // pri Výberovom konaní kritériá výberu (len informácia, preto bodky).
           const docs = i === 0 ? requiredDocuments : null;
@@ -187,7 +227,10 @@ export function OverviewPage() {
             <Card key={key} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
               <div className="step-card-head">
                 {/* Kroky 1. fázy: 1a, 1b, 1c (aby sa nebili s číslami ďalších fáz 2–4). */}
-                <span className="step-number big">1{"abc"[i]}</span>
+                <span className={`step-number big ${done ? "done" : ""}`}>
+                  {done ? <Icon name="check" size={20} /> : `1${"abc"[i]}`}
+                </span>
+                {done && <span className="sr-only">{t("Hotové", "Done")}</span>}
               </div>
               <h3>
                 {t(s.title, s.en.title)}

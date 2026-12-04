@@ -45,12 +45,9 @@ export function CallDetailPage() {
         compact
         back={{ to: "/vyzvy", label: t("Späť na výzvy", "Back to calls") }}
         title={t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}
-        subtitle={
-          <>
-            <span>{t("Prihlášku podaj do 10. 3. 2027.", "Apply by 10 March 2027.")}</span>{" "}
-            <em className="days">{t("zostáva 136 dní", "136 days left")}</em>
-          </>
-        }
+        subtitle={t("Prihlášku podaj do 10. 3. 2027.", "Apply by 10 March 2027.")}
+        // Žltý štítok so zostávajúcimi dňami vpravo v páse (nie hneď pri texte).
+        aside={<em className="days hero-days">{t("zostáva 136 dní", "136 days left")}</em>}
       />
       <div className="page content enter">
         <div className="detail-intro">

@@ -58,6 +58,15 @@ export const emailFrom = (name: string) =>
     .split(/\s+/)
     .join(".") + "@student.tuke.sk";
 
+// Údaje doplnené študentom v časti Údaje (potrebné pre Zhrnutie a PDF prihlášky).
+export type ApplicationData = {
+  phone: string;
+  language: string; // kód jazyka, napr. "en"
+  level: string; // A1–C2
+  proof: "self" | "cert";
+  activities: string;
+};
+
 type AppState = {
   loggedIn: boolean;
   setLoggedIn: (value: boolean) => void;
@@ -69,6 +78,8 @@ type AppState = {
   setSchools: React.Dispatch<React.SetStateAction<School[]>>;
   dataComplete: boolean;
   setDataComplete: (value: boolean) => void;
+  applicationData: ApplicationData;
+  setApplicationData: (value: ApplicationData) => void;
   documents: Record<string, UploadedDocument>;
   setDocuments: React.Dispatch<React.SetStateAction<Record<string, UploadedDocument>>>;
   notifications: number;
@@ -103,6 +114,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [submitted, setSubmitted] = useState(false);
   const [schools, setSchools] = useState<School[]>([]);
   const [dataComplete, setDataComplete] = useState(false);
+  const [applicationData, setApplicationData] = useState<ApplicationData>({
+    phone: "",
+    language: "en",
+    level: "B2",
+    proof: "self",
+    activities: "",
+  });
   // Na začiatku nie je nahratý žiadny dokument – študent nahrá všetkých 5 sám.
   const [documents, setDocuments] = useState<Record<string, UploadedDocument>>({});
   const [notifications, setNotifications] = useState(1);
@@ -126,6 +144,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setSchools,
       dataComplete,
       setDataComplete,
+      applicationData,
+      setApplicationData,
       documents,
       setDocuments,
       notifications,
@@ -149,6 +169,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       submitted,
       schools,
       dataComplete,
+      applicationData,
       documents,
       notifications,
       newCall,

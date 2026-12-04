@@ -7,19 +7,27 @@ import { PageHero } from "../components/PageHero";
 import { ApplicationSteps } from "../components/ApplicationSteps";
 import { Icon } from "../components/Icon";
 import { useLang } from "../state/Language";
+import { studyLanguages } from "../data/languages";
 
 export function DataPage() {
   const nav = useNavigate();
   const { t } = useLang();
   const s = useAppState();
-  const [phone, setPhone] = useState("");
+  // Ak sa študent vráti na Údaje, uvidí, čo už vyplnil.
+  const saved = s.applicationData;
+  const [phone, setPhone] = useState(saved.phone);
+  const [activities, setActivities] = useState(saved.activities);
   const [attempted, setAttempted] = useState(false);
   // Ako študent doloží jazykovú úroveň: sebahodnotenie alebo certifikát.
-  const [proof, setProof] = useState<"self" | "cert">("self");
+  const [proof, setProof] = useState<"self" | "cert">(saved.proof);
+  // Jazyk, v ktorom bude študent v zahraničí študovať, a jeho úroveň (stupnica A1–C2 ako v prihláške TUKE).
+  const [language, setLanguage] = useState(saved.language);
+  const [level, setLevel] = useState(saved.level);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setAttempted(true);
     if (phone.trim()) {
+      s.setApplicationData({ phone: phone.trim(), language, level, proof, activities });
       s.setDataComplete(true);
       nav("/prihlaska");
     }
@@ -83,30 +91,45 @@ export function DataPage() {
               inputClassName={attempted && !phone ? "input-missing" : undefined}
               inputId="phone"
             />
-            <ListInput
-              label={
-                <>
-                  {t("Jazyk výučby", "Language of instruction")} <span className="required">*</span>
-                </>
-              }
-              type="select"
-              dropdown
-            >
-              <option value="en">{t("Angličtina", "English")}</option>
-              <option value="es">{t("Španielčina", "Spanish")}</option>
-            </ListInput>
-            <ListInput
-              label={
-                <>
-                  {t("Úroveň", "Level")} <span className="required">*</span>
-                </>
-              }
-              type="select"
-              dropdown
-            >
-              <option>B2</option>
-              <option>C1</option>
-            </ListInput>
+            {/* Jazyk a úroveň ako pilulky (bez systémového rozbaľovacieho zoznamu), všetky možnosti vidno naraz. */}
+            <li className="pill-field">
+              <span className="pill-field-label" id="lang-label">
+                {t("Jazyk, v ktorom budeš študovať", "Language you will study in")} <span className="required">*</span>
+              </span>
+              <div className="reminder-options" role="radiogroup" aria-labelledby="lang-label">
+                {studyLanguages.map(([value, sk, en]) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={language === value}
+                    key={value}
+                    className="country-chip"
+                    onClick={() => setLanguage(value)}
+                  >
+                    {t(sk, en)}
+                  </button>
+                ))}
+              </div>
+            </li>
+            <li className="pill-field">
+              <span className="pill-field-label" id="level-label">
+                {t("Tvoja úroveň", "Your level")} <span className="required">*</span>
+              </span>
+              <div className="reminder-options" role="radiogroup" aria-labelledby="level-label">
+                {["A1", "A2", "B1", "B2", "C1", "C2"].map((value) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={level === value}
+                    key={value}
+                    className="country-chip level-chip"
+                    onClick={() => setLevel(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            </li>
           </List>
 
           {/* 3. Doloženie úrovne – rovnaký nadpis ako ostatné časti, nie odsadený text */}
@@ -174,6 +197,8 @@ export function DataPage() {
                 "E.g. volunteering, competitions, representing the university",
               )}
               inputClassName="min-h-24"
+              value={activities}
+              onChange={(e) => setActivities(e.target.value)}
             />
           </List>
           {/* Chyba sa ukáže pri tlačidle Hotovo – tam, kde študent práve je. Odkaz ho presunie k poľu. */}

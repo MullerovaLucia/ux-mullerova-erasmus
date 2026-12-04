@@ -2871,7 +2871,9 @@ body:has(.app-sheet) .test-panel-button {
 }
 /* Destinácie a Výzvy: nízky pás s nadpisom (bez jednotnej výšky). */
 .page-hero.compact:has(+ .destinations),
-.page-hero.compact:has(+ .calls-page) {
+.page-hero.compact:has(+ .calls-page),
+.page-hero.compact:has(+ .guide-page),
+.page-hero.compact:has(+ .faq-page) {
   min-height: 0;
 }
 /* Destinácie: menej odsadenia nad stĺpcami a pod mapou, aby mapa mohla byť väčšia. */
@@ -3512,4 +3514,410 @@ footer.site-footer a:hover {
 .country-chip:focus-visible {
   outline: 3px solid rgba(139, 94, 52, 0.4);
   outline-offset: 2px;
+}
+
+/* ---------- FAQ: rozbaľovacie otázky ---------- */
+/* Zarovnané vľavo s nadpisom v páse, zoznam otázok nie príliš široký (lepšie sa číta). */
+.faq-list,
+.faq-more {
+  max-width: 860px;
+}
+.faq-list {
+  margin: 0 !important;
+  padding: 6px 0;
+}
+.faq-item + .faq-item {
+  border-top: 1px solid #eee5db;
+}
+.faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  font-size: 17px;
+  font-weight: 650;
+  color: #2e1f15;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary:hover {
+  background: #faf6f1;
+}
+.faq-item summary:focus-visible {
+  outline: 3px solid rgba(139, 94, 52, 0.4);
+  outline-offset: -3px;
+}
+.faq-chev {
+  display: flex;
+  color: var(--primary);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.faq-item[open] .faq-chev {
+  transform: rotate(-90deg);
+}
+.faq-item p,
+.faq-item ul {
+  margin: 0;
+  padding: 0 22px 20px;
+  color: #4a3423;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.faq-item ul {
+  list-style: disc;
+  padding-left: 42px;
+  display: grid;
+  gap: 4px;
+}
+.faq-more {
+  margin: 18px 4px 0;
+  color: var(--secondary);
+}
+.faq-more a {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+/* ---------- Postup krok za krokom: časová os ---------- */
+.guide {
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+  padding-bottom: 18px;
+}
+/* zvislá čiara medzi číslami */
+.guide-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: 0;
+  width: 2px;
+  background: #e5d9cc;
+}
+.guide-num {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+}
+.guide-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 18px 22px;
+}
+.guide-card h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: #2e1f15;
+}
+.guide-card ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: grid;
+  gap: 6px;
+  color: #4a3423;
+  line-height: 1.5;
+}
+.guide-card a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--primary);
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .guide-step {
+    grid-template-columns: 34px 1fr;
+    gap: 10px;
+  }
+  .guide-num {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .guide-step:not(:last-child)::before {
+    left: 16px;
+    top: 34px;
+  }
+  .guide-card {
+    padding: 14px 16px;
+  }
+}
+.guide-card h2 {
+  font-weight: 700;
+}
+
+/* Údaje: pole s pilulkami v karte (jazyk, úroveň) */
+.pill-field {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #eee5db;
+}
+.pill-field-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.75);
+}
+.level-chip {
+  min-width: 52px;
+  justify-content: center;
+}
+
+/* ---------- Výzvy: prázdny stav vedľa seba (obrázok | text a tlačidlá) ---------- */
+.calls-page .empty-state .empty-body {
+  display: block; /* staré pravidlo .empty-state > div robí z neho riadok – tu ho chceme pod sebou */
+}
+.calls-page .empty-state {
+  max-width: none;
+  margin: 8px 16px 0 !important;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  gap: 32px;
+  align-items: center;
+  text-align: left;
+}
+.calls-page .empty-state .city-art {
+  width: 100%;
+  margin: 0;
+}
+.calls-page .empty-state h2 {
+  font-size: 26px;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+.calls-page .empty-state p {
+  margin: 0 0 22px;
+}
+.calls-page .empty-state .empty-body > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.calls-page .empty-state .empty-body > div > * {
+  width: auto !important;
+  white-space: nowrap;
+  padding-inline: 24px !important;
+}
+@media (max-width: 700px) {
+  .calls-page .empty-state {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px 16px;
+  }
+  .calls-page .empty-state .city-art {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .calls-page .empty-state .empty-body > div > * {
+    width: 100% !important;
+  }
+}
+
+.hero-days {
+  align-self: flex-end;
+  font-size: 14px !important;
+  padding: 6px 14px !important;
+  margin-bottom: 4px;
+}
+
+/* Náhľad: nižší, aby sa okno zmestilo; otázka a tlačidlá prilepené dole. */
+.file-preview img,
+.file-preview iframe {
+  height: min(42vh, 380px) !important;
+}
+.preview-footer {
+  position: sticky;
+  bottom: -20px;
+  margin-top: 6px;
+  padding: 4px 0 20px;
+  background: #fff;
+}
+.preview-footer .preview-question {
+  margin: 8px 16px 12px;
+}
+
+/* ---------- Zhrnutie: poznámka hneď pod zoznamom, vpravo jedna karta na odoslanie ---------- */
+.summary-main {
+  gap: 10px !important;
+}
+.summary-main .summary-list {
+  margin-bottom: 0 !important;
+}
+.summary-main .info-card {
+  margin-top: 0 !important;
+}
+.summary-side {
+  position: sticky;
+  top: 96px;
+}
+.submit-card {
+  padding: 22px !important;
+}
+.submit-card > p {
+  margin: 8px 0 4px;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.submit-card .k-list {
+  margin: 10px 0 !important;
+}
+.submit-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #b42318;
+  font-size: 14px;
+}
+.submit-card > p.submit-error {
+  color: #b42318;
+  margin: 0 0 12px;
+}
+.summary-main .info-card {
+  margin-inline: 16px !important;
+}
+.submit-card > p:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Stav prihlášky po odoslaní ---------- */
+.status-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+.status-main {
+  display: block !important;
+}
+.status-success {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--green-soft);
+  color: #2f3f1e;
+}
+.status-success p {
+  margin: 2px 0 0;
+}
+.status-success-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+}
+.status-title {
+  margin: 28px 0 14px;
+  font-size: 20px;
+  color: #2e1f15;
+}
+.status-guide .guide-card h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2e1f15;
+}
+.status-guide .guide-card p {
+  margin: 0;
+  color: var(--secondary);
+}
+.status-done .guide-num {
+  background: var(--green);
+}
+.status-current .guide-card {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.status-todo .guide-num {
+  background: #e5d9cc;
+  color: #6b5543;
+}
+.status-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.status-actions .primary-button {
+  width: auto !important;
+  padding-inline: 28px !important;
+}
+.status-aside {
+  display: grid;
+  gap: 16px;
+}
+.status-side-card {
+  margin: 0 !important;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.status-side-card h2 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: #2e1f15;
+}
+.status-side-card p {
+  margin: 0;
+  color: var(--secondary);
+}
+.status-side-card a {
+  color: var(--primary);
+  font-weight: 650;
+}
+@media (max-width: 900px) {
+  .status-layout {
+    grid-template-columns: 1fr;
+  }
+}
+/* Stav: ľavý stĺpec už nie je karta – bez vnútorného okraja, zarovnaný s nadpisom v páse. */
+.status-layout .status-main {
+  padding: 0 !important;
+}
+.status-layout .status-actions {
+  justify-content: flex-start;
+}
+.status-title {
+  font-weight: 700;
+}
+
+/* Prehľad: hotový krok – olivová fajka namiesto čísla */
+.step-number.big.done {
+  background: var(--green);
+  color: #fff;
+}
+
+/* Prehľad: tlačidlá v karte po odoslaní (stav + PDF) */
+.cta-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }

@@ -31,19 +31,6 @@ export const calls = [
     },
   },
   {
-    id: 2,
-    title: "BIP Janov, Taliansko – Ethical Robotics 2027",
-    type: "BIP",
-    status: "Otvorené",
-    deadline: "13. 11. 2026",
-    days: 20,
-    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
-    en: {
-      title: "BIP Genoa, Italy – Ethical Robotics 2027",
-      description: "Short-term stay: 5 days at a partner university plus an online part.",
-    },
-  },
-  {
     id: 3,
     title: "Erasmus+ študijný pobyt 2026/27",
     type: "Študijný pobyt",
@@ -56,27 +43,15 @@ export const calls = [
     },
   },
   {
-    id: 4,
-    title: "BIP Janov, Taliansko – Ethical Robotics",
-    type: "BIP",
+    id: 6,
+    title: "Erasmus+ študijný pobyt 2025/26",
+    type: "Študijný pobyt",
     status: "Zatvorené",
-    deadline: "9. 3. 2026",
-    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
+    deadline: "16. 3. 2025",
+    description: "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí.",
     en: {
-      title: "BIP Genoa, Italy – Ethical Robotics",
-      description: "Short-term stay: 5 days at a partner university plus an online part.",
-    },
-  },
-  {
-    id: 5,
-    title: "BIP Sevilla, Španielsko – Accessible Tourism",
-    type: "BIP",
-    status: "Zatvorené",
-    deadline: "9. 3. 2026",
-    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
-    en: {
-      title: "BIP Seville, Spain – Accessible Tourism",
-      description: "Short-term stay: 5 days at a partner university plus an online part.",
+      title: "Erasmus+ study stay 2025/26",
+      description: "A semester or year-long study stay at a partner university abroad.",
     },
   },
 ] as const;
@@ -85,7 +60,6 @@ export const calls = [
 export const filterLabels: Record<string, string> = {
   "Všetky": "All",
   "Študijný pobyt": "Study stay",
-  BIP: "BIP",
   "Otvorené": "Open",
   "Zatvorené": "Closed",
 };

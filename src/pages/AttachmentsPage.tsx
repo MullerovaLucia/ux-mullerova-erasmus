@@ -216,6 +216,8 @@ export function AttachmentsPage() {
       {pending && (
         <Modal title={t("Náhľad súboru", "File preview")} onClose={() => setPending(null)}>
           <FilePreview file={pending} />
+          {/* Otázka a tlačidlá ostávajú prilepené dole v okne – vidno ich hneď, aj bez posúvania. */}
+          <div className="preview-footer">
           <p className="preview-question">
             {t("Je dokument celý a čitateľný?", "Is the document complete and readable?")}
           </p>
@@ -227,9 +229,10 @@ export function AttachmentsPage() {
                 setTimeout(() => inputRefs.current[key]?.click(), 0);
               }}
             >
-              {t("Nahrať iný", "Upload another")}
+              {t("Nie, vybrať iný", "No, choose another")}
             </SecondaryButton>
-            <PrimaryButton onClick={confirm}>{t("Potvrdiť", "Confirm")}</PrimaryButton>
+            <PrimaryButton onClick={confirm}>{t("Áno, nahrať", "Yes, upload")}</PrimaryButton>
+          </div>
           </div>
         </Modal>
       )}
@@ -247,7 +250,11 @@ function FilePreview({ file }: { file: UploadedDocument & { invalid?: boolean } 
     <div className="file-preview">
       {file.url && !file.invalid && isImage && <img src={file.url} alt={t("Náhľad súboru", "File preview")} />}
       {file.url && !file.invalid && isPdf && (
-        <iframe src={file.url} title={t("Náhľad súboru PDF", "PDF preview")} />
+        // #toolbar=0 … skryje lištu prehliadača PDF a stránku prispôsobí šírke (bez vodorovného posúvania).
+        <iframe
+          src={`${file.url}#toolbar=0&navpanes=0&view=FitH`}
+          title={t("Náhľad súboru PDF", "PDF preview")}
+        />
       )}
       <p className="file-preview-name">
         <Icon name="doc" size={18} />

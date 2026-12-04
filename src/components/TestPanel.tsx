@@ -4,6 +4,7 @@ import { List, ListItem, Radio } from "konsta/react";
 import { Modal } from "./Modal";
 import { ButtonListItem } from "./ButtonListItem";
 import { useAppState } from "../state/AppState";
+import { partnerSchools } from "../data/mockData";
 import { useLang } from "../state/Language";
 
 // Simulované časové body (Testovací režim): [SK, EN].
@@ -58,7 +59,36 @@ export function TestPanel() {
                   <Radio
                     name="sim-stage"
                     checked={s.simStage === i}
-                    onChange={() => s.setSimStage(i)}
+                    onChange={() => {
+                      s.setSimStage(i);
+                      // Neskorší čas ako „Dnes“ = prihláška už musela byť odoslaná. Ak ju študent nevyplnil,
+                      // doplníme ukážkovú, aby sa dal ukázať celý priebeh (stav, PDF, nominácia).
+                      if (i >= 1 && !s.submitted) {
+                        if (s.schools.length < 3)
+                          s.setSchools(partnerSchools.filter((x) => x.levels.includes("Bc.")).slice(0, 3));
+                        if (!s.dataComplete) {
+                          s.setApplicationData({
+                            phone: "+421 912 345 678",
+                            language: "en",
+                            level: "B2",
+                            proof: "self",
+                            activities: "",
+                          });
+                          s.setDataComplete(true);
+                        }
+                        if (Object.keys(s.documents).length < 5)
+                          s.setDocuments({
+                            cv: { name: "zivotopis.pdf", size: "240 kB" },
+                            motivation: { name: "motivacny_list.pdf", size: "180 kB" },
+                            transcript: { name: "vypis_znamok.pdf", size: "1,1 MB" },
+                            plan: { name: "studijny_plan.pdf", size: "320 kB" },
+                            language: { name: "sebahodnotenie.pdf", size: "90 kB" },
+                            ...s.documents,
+                          });
+                        s.setApplicationStarted(true);
+                        s.setSubmitted(true);
+                      }
+                    }}
                   />
                 }
               />

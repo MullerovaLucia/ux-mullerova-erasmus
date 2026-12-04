@@ -7,6 +7,7 @@ import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { useLang } from "../state/Language";
 import { countryEn } from "../data/mockData";
+import { languageName } from "../data/languages";
 
 export function SummaryPage() {
   const nav = useNavigate();
@@ -20,6 +21,8 @@ export function SummaryPage() {
       return;
     }
     s.setSubmitted(true);
+    // Po odoslaní sa Prehľad posunie na ďalší krok (Výberové konanie), ak tam ešte nie je.
+    s.setSimStage(Math.max(s.simStage, 1));
     nav("/prihlaska/stav");
   };
   return (
@@ -27,23 +30,9 @@ export function SummaryPage() {
       <PageHero
         back={{ to: "/prihlaska", label: t("Späť na prihlášku", "Back to application") }}
         title={t("Skontroluj prihlášku pred odoslaním", "Review your application before submitting")}
-        subtitle={
-          <>
-            <span>{t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}</span>
-            <span className="progress-label">{t("Hotové: 3 z 3 častí", "Done: 3 of 3 parts")}</span>
-          </>
-        }
+        subtitle={t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}
       />
       <div className="page content summary-layout">
-        {error && (
-          <Block strong inset className="form-error summary-error" role="alert">
-            <Icon name="info" />{" "}
-            {t(
-              "Pred odoslaním musíš potvrdiť pravdivosť údajov.",
-              "Before submitting, you must confirm that your details are true.",
-            )}
-          </Block>
-        )}
         <div className="summary-main">
           <List strong inset dividers className="summary-list">
             {[
@@ -58,9 +47,10 @@ export function SummaryPage() {
               ],
               [
                 t("Osobné údaje", "Personal details"),
+                // Skutočne vyplnené údaje z časti Údaje (telefón, jazyk, úroveň).
                 t(
-                  `${s.userName}, FEI, Informatika 3. ročník Bc. · +421 912 345 678 · Angličtina B2`,
-                  `${s.userName}, FEI, Computer Science, Bachelor’s year 3 · +421 912 345 678 · English B2`,
+                  `${s.userName}, FEI, Informatika 3. ročník Bc. · ${s.applicationData.phone || "+421 912 345 678"} · ${languageName(s.applicationData.language, "sk")} ${s.applicationData.level}`,
+                  `${s.userName}, FEI, Computer Science, Bachelor’s year 3 · ${s.applicationData.phone || "+421 912 345 678"} · ${languageName(s.applicationData.language, "en")} ${s.applicationData.level}`,
                 ),
                 "/prihlaska/udaje",
               ],
@@ -103,21 +93,15 @@ export function SummaryPage() {
             </p>
           </Block>
         </div>
+        {/* Vpravo jedna karta na odoslanie (bez nadpisu): kam prihláška ide, grant, potvrdenie a tlačidlo. */}
         <aside className="summary-side">
-          <Card className="grant-card" contentWrap={false}>
-            <h2>{t("Odhad grantu", "Grant estimate")}</h2>
-            <b>{t("Španielsko (UPV Valencia) – 606 € mesačne", "Spain (UPV Valencia) – €606 per month")}</b>
-            <p>{t("Napríklad 5 mesiacov = 3 030 €", "For example, 5 months = €3,030")}</p>
+          <Card className="submit-card" contentWrap={false}>
             <p>
               {t(
-                "Podľa sadzieb TUKE na rok 2026/27. Konečná suma závisí od dĺžky pobytu.",
-                "Based on TUKE rates for 2026/27. The final amount depends on the length of the stay.",
+                "Prihlášku dostane fakultný koordinátor FEI. Výšku grantu uvidíš po pridelení miesta.",
+                "Your application goes to the FEI faculty coordinator. You will see the grant amount once you get a place.",
               )}
             </p>
-            <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
-          </Card>
-          <Card className="submit-card" contentWrap={false}>
-            <p>{t("Prihlášku dostane fakultný koordinátor FEI.", "Your application goes to the FEI faculty coordinator.")}</p>
             <List strong inset className={error ? "invalid-check" : ""}>
               <ListItem
                 label
@@ -133,6 +117,13 @@ export function SummaryPage() {
                 }
               />
             </List>
+            {/* Chyba sa ukáže priamo pri tlačidle, kde študent práve je. */}
+            {error && (
+              <p className="submit-error" role="alert">
+                <Icon name="info" size={17} />
+                {t("Najprv potvrď, že údaje sú pravdivé.", "First confirm that your details are true.")}
+              </p>
+            )}
             <PrimaryButton onClick={submit}>{t("Odoslať prihlášku", "Submit application")}</PrimaryButton>
           </Card>
         </aside>

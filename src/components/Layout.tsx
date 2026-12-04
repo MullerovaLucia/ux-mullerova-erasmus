@@ -16,6 +16,10 @@ export function Layout() {
   const state = useAppState();
   const navigate = useNavigate();
   const location = useLocation();
+  // Pri prechode na inú stránku (napr. odkazom z päty) začni hore, nie tam, kde bola predchádzajúca stránka posunutá.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const [popover, setPopover] = useState<"profile" | "notifications" | null>(null);
   const [editingEmail, setEditingEmail] = useState(false);
   const { email, setEmail, userName, avatarColor } = state;
@@ -315,11 +319,11 @@ export function Layout() {
           </div>
           <nav className="footer-links" aria-label={t("Odkazy v päte", "Footer links")}>
             {/* Hlavička je prilepená hore, preto sa tu hlavné menu neopakuje. Tieto stránky ešte pribudnú. */}
-            <a href="#faq">FAQ</a>
+            <NavLink to="/faq">FAQ</NavLink>
             <a href="/vzory/kriteria_vyberu_studium.pdf" target="_blank" rel="noopener noreferrer">
               {t("Kritériá výberu", "Selection criteria")}
             </a>
-            <a href="#postup">{t("Postup krok za krokom", "Step-by-step guide")}</a>
+            <NavLink to="/postup">{t("Postup krok za krokom", "Step-by-step guide")}</NavLink>
           </nav>
           <div className="footer-contact">
             <small>{t("Koordinátor Erasmus+ na FEI", "Erasmus+ coordinator at FEI")}</small>
