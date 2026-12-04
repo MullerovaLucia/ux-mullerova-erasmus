@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Block, BlockTitle, Card, List, ListItem } from "konsta/react";
+import { BlockTitle, Button, Card } from "konsta/react";
 import { requiredDocuments } from "../data/mockData";
-import { TextButton } from "../components/SecondaryButton";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Icon } from "../components/Icon";
+import { InfoTip } from "../components/InfoTip";
 import { Slideshow } from "../components/Slideshow";
 import { firstName, useAppState } from "../state/AppState";
 import { useLang } from "../state/Language";
@@ -85,7 +85,18 @@ const phaseNeeds = [
 export function OverviewPage() {
   const nav = useNavigate();
   // Bez prihlásenia nevieme, kto je používateľ – zobrazí sa všeobecná verzia bez mena a bez aktuálneho kroku.
-  const { loggedIn, userName } = useAppState();
+  const { loggedIn, userName, simStage } = useAppState();
+  // Simulovaný čas (Testovací režim): ktorá fáza (0–3) a ktorý krok fázy 1 (0–2) je aktuálny.
+  const activePhase = simStage <= 2 ? 0 : simStage - 2;
+  const activeStep = simStage <= 2 ? simStage : -1;
+  const stageText = [
+    ["Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.", "You have no mobility yet. Let’s start with the application."],
+    ["Prihlášku si odoslala. Fakulta ju teraz posudzuje.", "You have submitted your application. The faculty is assessing it."],
+    ["Fakulta ťa vybrala. Teraz ťa nominuje na partnerskú univerzitu.", "The faculty has selected you and is nominating you to the partner university."],
+    ["Si nominovaná. Priprav sa na odchod.", "You are nominated. Get ready to leave."],
+    ["Si na mobilite. Užívaj si ju!", "You are on your mobility. Enjoy it!"],
+    ["Mobilita skončila. Ešte odovzdaj potvrdenia.", "Your mobility is over. Hand in the confirmations."],
+  ][simStage];
   const { t } = useLang();
   // Ktoré karty majú rozbalený zoznam (každá sa rozbaľuje samostatne).
   const [openKeys, setOpenKeys] = useState<string[]>([]);
@@ -102,10 +113,7 @@ export function OverviewPage() {
           <h1>{loggedIn ? `${t("Ahoj", "Hi")}, ${firstName(userName)}!` : t("Vitaj!", "Welcome!")}</h1>
           <p>
             {loggedIn
-              ? t(
-                  "Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.",
-                  "You have no mobility yet. Let’s start with the application.",
-                )
+              ? t(stageText[0], stageText[1])
               : t(
                   "Takto prebieha mobilita Erasmus+. Prihlás sa a uvidíš, kde sa nachádzaš ty.",
                   "This is how an Erasmus+ mobility works. Sign in to see where you are.",
@@ -114,9 +122,9 @@ export function OverviewPage() {
           <ol className="phase-track" aria-label={t("Fázy mobility", "Mobility phases")}>
             {phases.map((p, i) => (
               <li
-                className={loggedIn && i === 0 ? "active" : ""}
+                className={loggedIn && i === activePhase ? "active" : ""}
                 key={p[0]}
-                aria-current={loggedIn && i === 0 ? "step" : undefined}
+                aria-current={loggedIn && i === activePhase ? "step" : undefined}
               >
                 <span>{i + 1}</span>
                 <b>{t(p[0], p[2])}</b>
@@ -137,9 +145,21 @@ export function OverviewPage() {
             <p className="eyebrow">Erasmus+ 2027/28</p>
             <h2>{t("Prihlasovanie je otvorené", "Applications are open")}</h2>
             <p>
-              {t("Študijný pobyt – do 10. 3. 2027", "Study stay – by 10 March 2027")}
+              {t("Študijný pobyt – do 10. 3. 2027", "Study stay – by 10 March 2027")}{" "}
+              <InfoTip>
+                {t(
+                  "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí.",
+                  "A semester or year-long study stay at a partner university abroad.",
+                )}
+              </InfoTip>
               <br />
-              {t("BIP (krátkodobý pobyt) – do 13. 11. 2026", "BIP (short-term stay) – by 13 November 2026")}
+              {t("BIP (krátkodobý pobyt) – do 13. 11. 2026", "BIP (short-term stay) – by 13 November 2026")}{" "}
+              <InfoTip>
+                {t(
+                  "Krátkodobý pobyt s kratším postupom – podmienky nájdeš priamo vo výzve.",
+                  "A short-term stay with a shorter process – you will find the conditions in the call.",
+                )}
+              </InfoTip>
             </p>
           </div>
         </div>
@@ -150,7 +170,7 @@ export function OverviewPage() {
       <div className="step-cards">
         {applicationSteps.map((s, i) => {
           const key = `step-${i}`;
-          const current = loggedIn && i === 0;
+          const current = loggedIn && i === activeStep;
           // Obsah máme len tam, kde ho aplikácia pozná: pri Prihláške dokumenty (dajú sa odškrtnúť),
           // pri Výberovom konaní kritériá výberu (len informácia, preto bodky).
           const docs = i === 0 ? requiredDocuments : null;
@@ -195,12 +215,9 @@ export function OverviewPage() {
                   {isOpen(key) && docs && (
                     <>
                       {/* Len informácia (bez odškrtávania) – odškrtávanie je v Detaile výzvy. */}
-                      <ul className="needs-list docs">
+                      <ul className="needs-list bullets docs">
                         {docs.map((d) => (
                           <li key={d.id}>
-                            <span className="doc-icon" aria-hidden="true">
-                              <Icon name="doc" size={16} />
-                            </span>
                             <span>
                               <b>{t(d.title, d.en.title)}</b>
                               <small>{t(d.note, d.en.note)}</small>
@@ -237,13 +254,17 @@ export function OverviewPage() {
       <div className="step-cards">
         {nextPhases.map(([titleSk, textSk, , titleEn, textEn], i) => {
           const key = `phase-${i}`;
+          const current = loggedIn && activePhase === i + 1;
           const items = phaseNeeds[i].map((c) => t(c[0], c[1]));
           return (
-            <Card key={titleSk} className="step-card" contentWrap={false}>
+            <Card key={titleSk} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
               <div className="step-card-head">
                 <span className="step-number big">{i + 2}</span>
               </div>
-              <h3>{t(titleSk, titleEn)}</h3>
+              <h3>
+                {t(titleSk, titleEn)}
+                {current && <span className="sr-only"> ({t("aktuálna fáza", "current phase")})</span>}
+              </h3>
               <span />
               <p>{t(textSk, textEn)}</p>
               <button
@@ -273,26 +294,27 @@ export function OverviewPage() {
         })}
       </div>
 
-      <Block strong inset className="bip-note">
-        <Icon name="info" size={18} />
-        <span>{t("Ideš na krátkodobý BIP? Postup je kratší – podmienky nájdeš priamo vo výzve.", "Going on a short-term BIP? The process is shorter – you will find the conditions in the call.")}</span>
-        <TextButton onClick={() => nav("/vyzvy")}>{t("Pozrieť výzvy", "View calls")}</TextButton>
-      </Block>
-
-      <List strong inset>
-        <ListItem
-          link
-          href="mailto:erasmus.fei@tuke.sk"
-          title={t("Koordinátor Erasmus+ na FEI", "Erasmus+ coordinator at FEI")}
-          text={t("Máš otázku k mobilite? Napíš na erasmus.fei@tuke.sk alebo príď na konzultácie.", "Have a question about mobility? Write to erasmus.fei@tuke.sk or come to office hours.")}
-          footer={t("Napísať koordinátorovi", "Write to the coordinator")}
-          media={
-            <span className="icon-tile soft" aria-hidden="true">
-              <Icon name="mail" />
-            </span>
-          }
-        />
-      </List>
+      {/* Koordinátor: karta ako ostatné, so zreteľným tlačidlom na napísanie e-mailu. */}
+      <Card className="coordinator-card" contentWrap={false}>
+        <span className="icon-tile soft" aria-hidden="true">
+          <Icon name="mail" />
+        </span>
+        <div>
+          <h2>{t("Koordinátor Erasmus+ na FEI", "Erasmus+ coordinator at FEI")}</h2>
+          <p>
+            {t(
+              "Máš otázku k mobilite? Napíš alebo príď na konzultácie.",
+              "Have a question about mobility? Write or come to office hours.",
+            )}
+          </p>
+          <a className="coordinator-mail" href="mailto:erasmus.fei@tuke.sk">
+            erasmus.fei@tuke.sk
+          </a>
+        </div>
+        <Button tonal rounded large inline className="coordinator-btn" href="mailto:erasmus.fei@tuke.sk">
+          {t("Napísať e-mail", "Write an e-mail")}
+        </Button>
+      </Card>
     </div>
   );
 }

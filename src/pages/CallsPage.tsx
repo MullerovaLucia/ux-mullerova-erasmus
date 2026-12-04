@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { calls, dateEn, filterLabels } from "../data/mockData";
-import { Badge, Card, Checkbox, List, ListItem, Segmented, SegmentedButton } from "konsta/react";
+import { Badge, Card, Checkbox, List, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { ButtonListItem } from "../components/ButtonListItem";
@@ -51,28 +51,6 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
         }
       />
       <div className="page content enter">
-        <Card className="scenario-switch" contentWrap={false} aria-label={t("Testovací scenár", "Test scenario")}>
-          <span>
-            <b>{t("Vyskúšať scenár", "Try a scenario")}</b>
-            <small>{t("Prepni dostupnosť študijného pobytu.", "Switch whether a study stay is available.")}</small>
-          </span>
-          <Segmented strong rounded>
-            <SegmentedButton
-              active={!emptyScenario}
-              onClick={() => nav("/vyzvy")}
-              aria-pressed={!emptyScenario}
-            >
-              {t("Otvorená výzva", "Open call")}
-            </SegmentedButton>
-            <SegmentedButton
-              active={emptyScenario}
-              onClick={() => nav("/vyzvy/bez-otvorenej")}
-              aria-pressed={emptyScenario}
-            >
-              {t("Žiadna otvorená výzva", "No open call")}
-            </SegmentedButton>
-          </Segmented>
-        </Card>
         {!anonymous && (
           <div className="filter-summary">
             <List strong inset className="filter-buttons" aria-label={t("Filtre výziev", "Call filters")}>

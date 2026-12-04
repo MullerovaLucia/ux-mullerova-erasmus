@@ -83,6 +83,9 @@ type AppState = {
   // Dokumenty, ktoré si študent odškrtol ako pripravené (Prehľad aj Detail výzvy zdieľajú ten istý zoznam).
   preparedDocs: string[];
   togglePreparedDoc: (id: string) => void;
+  // Testovací režim: simulovaný čas (0 = dnes, prihlasovanie otvorené … 5 = po mobilite).
+  simStage: number;
+  setSimStage: (value: number) => void;
 };
 
 const StateContext = createContext<AppState | null>(null);
@@ -111,6 +114,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [avatarColor, setAvatarColor] = useState(AVATAR_COLORS[0]);
   const [email, setEmail] = useState(emailFrom(DEFAULT_NAME));
   const [preparedDocs, setPreparedDocs] = useState<string[]>([]);
+  const [simStage, setSimStage] = useState(0);
   const togglePreparedDoc = (id: string) =>
     setPreparedDocs((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
   const value = useMemo(
@@ -139,6 +143,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setEmail,
       preparedDocs,
       togglePreparedDoc,
+      simStage,
+      setSimStage,
     }),
     [
       loggedIn,
@@ -153,6 +159,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       avatarColor,
       email,
       preparedDocs,
+      simStage,
     ],
   );
   return <StateContext.Provider value={value}>{children}</StateContext.Provider>;

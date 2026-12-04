@@ -9,6 +9,7 @@ import { Icon } from "./Icon";
 import { initial, useAppState } from "../state/AppState";
 import { useLang } from "../state/Language";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { TestPanel } from "./TestPanel";
 
 export function Layout() {
   const { t } = useLang();
@@ -300,6 +301,7 @@ export function Layout() {
       <main id="obsah" tabIndex={-1}>
         <Outlet />
       </main>
+      <TestPanel />
       <footer>
         <div>
           <a href="mailto:erasmus.fei@tuke.sk">{t("Koordinátor FEI", "FEI coordinator")}</a>

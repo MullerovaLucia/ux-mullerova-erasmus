@@ -690,18 +690,6 @@ footer a {
   color: var(--primary);
   font-weight: 700;
 }
-.bip-note {
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--secondary);
-  font-size: 14px;
-}
-.bip-note .text-link {
-  margin-left: 2px;
-  white-space: nowrap;
-}
 
 /* Lists and calls */
 .filter-summary {
@@ -710,23 +698,6 @@ footer a {
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 14px;
-}
-.scenario-switch {
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  box-shadow: none;
-}
-.scenario-switch > span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.scenario-switch small {
-  color: var(--secondary);
 }
 .filter-summary > span {
   color: var(--secondary);
@@ -1177,10 +1148,6 @@ footer a {
   .call-cta .primary-button {
     width: 100%;
   }
-  .bip-note {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
   .application-submit {
     flex-direction: column;
     align-items: stretch;
@@ -1189,10 +1156,6 @@ footer a {
     width: 100%;
   }
   .filter-summary {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .scenario-switch {
     align-items: stretch;
     flex-direction: column;
   }
@@ -2378,16 +2341,6 @@ body:has(.app-sheet) .mobile-tabs {
   font-size: 13px;
   line-height: 1.35;
 }
-.doc-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: #f3ebe2;
-  color: var(--primary);
-  flex: 0 0 auto;
-}
 .needs-more {
   margin-top: 10px;
   padding: 0;
@@ -2411,4 +2364,116 @@ body:has(.app-sheet) .mobile-tabs {
 .step-cards .step-card.current {
   background: #fff;
   box-shadow: var(--shadow);
+}
+/* Dokumenty na Prehľade: hnedé bodky ako v ostatných kartách, názov a pod ním pomôcka. */
+.needs-list.docs li > span {
+  display: flex;
+  flex-direction: column;
+}
+/* BIP poznámka hneď pod kartou s výzvou. */
+.call-cta + .bip-note {
+  margin-top: -4px;
+}
+/* Karta koordinátora. */
+.coordinator-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1.5px solid #e4d9cc;
+  box-shadow: var(--shadow);
+}
+.coordinator-card > div {
+  flex: 1;
+}
+.coordinator-card h2 {
+  font-size: 19px;
+  margin: 0 0 2px;
+}
+.coordinator-card p {
+  color: var(--secondary);
+  margin: 0;
+}
+.coordinator-mail {
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+.coordinator-btn {
+  flex: 0 0 auto;
+}
+@media (max-width: 600px) {
+  .coordinator-card {
+    flex-wrap: wrap;
+  }
+  .coordinator-btn {
+    width: 100%;
+  }
+}
+.coordinator-btn {
+  padding-inline: 22px !important;
+  font-weight: 650 !important;
+}
+.coordinator-card {
+  margin-top: 20px !important;
+}
+/* Testovací režim – plávajúce tlačidlo vľavo dole (odlišná, „technická“ farba, aby bolo jasné, že nie je súčasťou aplikácie). */
+.test-panel-button {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 35;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px dashed #6b6b72;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  color: #3a3a3c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+.test-panel-button:hover {
+  background: #fff;
+}
+.test-panel-note {
+  color: var(--secondary);
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+@media (max-width: 900px) {
+  .test-panel-button {
+    bottom: 96px;
+  }
+}
+body:has(.app-sheet) .test-panel-button {
+  display: none;
+}
+.test-panel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 17px;
+}
+.test-panel-label {
+  display: none;
+  font-size: 13px;
+}
+.test-panel-button:hover .test-panel-label,
+.test-panel-button:focus-visible .test-panel-label {
+  display: inline;
+}
+/* Pruh s upozornením: obsah zarovnaný s kartami pod ním, tlačidlo hneď za textom, krížik vpravo. */
+.notification-strip {
+  justify-content: flex-start;
+  gap: 14px;
+  padding-inline: max(38px, calc((100% - 1200px) / 2 + 38px));
+}
+.notification-strip .strip-close {
+  margin-left: auto;
 }
