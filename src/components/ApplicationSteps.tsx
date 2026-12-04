@@ -4,13 +4,12 @@ import { useLang } from "../state/Language";
 import { Icon } from "./Icon";
 
 // Ukazovateľ krokov prihlášky v páse s nadpisom: 1 Výber škôl — 2 Údaje — 3 Prílohy.
-// Aktuálny krok je zvýraznený, hotové majú fajku. Na dostupný krok sa dá kliknúť.
+// Aktuálny krok je zvýraznený, hotové majú fajku. Na každý iný krok sa dá kliknúť (poradie je voľné).
 export function ApplicationSteps({ current }: { current: 0 | 1 | 2 }) {
   const nav = useNavigate();
   const { t } = useLang();
   const s = useAppState();
   const complete = [s.schools.length === 3, s.dataComplete, Object.keys(s.documents).length === 5];
-  const available = [true, complete[0], complete[0] && complete[1]];
   const steps = [
     { label: t("Výber škôl", "Schools"), to: "/prihlaska/skoly" },
     { label: t("Údaje", "Details"), to: "/prihlaska/udaje" },
@@ -31,7 +30,7 @@ export function ApplicationSteps({ current }: { current: 0 | 1 | 2 }) {
         );
         return (
           <li key={step.to} className={`app-step ${state}`} aria-current={i === current ? "step" : undefined}>
-            {i !== current && available[i] ? (
+            {i !== current ? (
               <button type="button" onClick={() => nav(step.to)}>
                 {inner}
               </button>

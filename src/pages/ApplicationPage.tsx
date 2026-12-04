@@ -14,7 +14,9 @@ export function ApplicationPage() {
   const complete = [s.schools.length === 3, s.dataComplete, Object.keys(s.documents).length === 5];
   const done = complete.filter(Boolean).length;
   const routes = ["/prihlaska/skoly", "/prihlaska/udaje", "/prihlaska/prilohy"];
-  const available = [true, complete[0], complete[0] && complete[1]];
+  // Časti sa dajú vyplniť v ľubovoľnom poradí. Výrazné tlačidlo má len prvá nehotová časť
+  // (odporúčaný ďalší krok), ostatné nehotové majú jemnejšie tlačidlo.
+  const next = complete.findIndex((c) => !c);
   return (
     <>
       <PageHero
@@ -42,7 +44,7 @@ export function ApplicationPage() {
           [t("Prílohy", "Attachments"), t("Nahraj 5 povinných dokumentov.", "Upload 5 required documents.")],
         ].map((item, i) => (
           <Card
-            className={`application-card ${!available[i] ? "locked" : ""}`}
+            className="application-card"
             contentWrap={false}
             key={i}
           >
@@ -55,15 +57,17 @@ export function ApplicationPage() {
               <h2>{item[0]}</h2>
               <p>{item[1]}</p>
             </div>
-            {/* Hotová časť: menej výrazné tlačidlo „Upraviť“. Výrazné ostáva len tlačidlo ďalšieho kroku. */}
+            {/* Hotová časť: „Upraviť“. Odporúčaný ďalší krok: výrazné „Začať“. Ostatné: jemné „Začať“. */}
             {complete[i] ? (
               <SecondaryButton className="application-edit" onClick={() => nav(routes[i])}>
                 {t("Upraviť", "Edit")}
               </SecondaryButton>
+            ) : i === next ? (
+              <PrimaryButton onClick={() => nav(routes[i])}>{t("Začať", "Start")}</PrimaryButton>
             ) : (
-              <PrimaryButton disabled={!available[i]} onClick={() => nav(routes[i])}>
-                {i === 0 ? t("Začať", "Start") : t("Pokračovať", "Continue")}
-              </PrimaryButton>
+              <SecondaryButton className="application-edit" onClick={() => nav(routes[i])}>
+                {t("Začať", "Start")}
+              </SecondaryButton>
             )}
           </Card>
         ))}

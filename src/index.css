@@ -3224,3 +3224,13 @@ footer.site-footer a:hover {
     height: 22px;
   }
 }
+/* Výber škôl: menej prázdneho miesta nad zoznamom škôl a nad „Tvojím výberom“
+   (Konsta dáva zoznamu veľký horný okraj). */
+.school-browser .k-list,
+.selection .k-list {
+  margin-top: 6px !important;
+  margin-bottom: 12px !important;
+}
+.selection > p {
+  margin-bottom: 4px;
+}
