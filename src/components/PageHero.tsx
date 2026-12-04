@@ -5,13 +5,16 @@ export const PageHero = ({
   title,
   subtitle,
   back,
+  compact = false,
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: React.ReactNode;
   back?: { to: string; label: string };
+  // compact = nižší pás s nadpisom (napr. Destinácie, kde má byť celá mapa hneď viditeľná)
+  compact?: boolean;
 }) => (
-  <section className="page-hero">
+  <section className={compact ? "page-hero compact" : "page-hero"}>
     <div className="content">
       {back && <BackLink to={back.to}>{back.label}</BackLink>}
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}

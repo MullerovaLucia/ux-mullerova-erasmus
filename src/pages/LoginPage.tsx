@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TukeLogo } from "../components/TukeLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { DEFAULT_NAME, emailFrom, randomAvatarColor, useAppState } from "../state/AppState";
+import { emailFrom, nameFromLogin, randomAvatarColor, useAppState } from "../state/AppState";
 import { List, ListInput } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { TextButton } from "../components/SecondaryButton";
@@ -19,8 +19,8 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const submit = () => {
-    // Meno = to, čo používateľ napísal do poľa login; krúžok dostane náhodnú farbu.
-    const name = login.trim() || DEFAULT_NAME;
+    // Meno podľa prvého písmena loginu (napr. „lm226av“ → Lucia Krajčírová); krúžok dostane náhodnú farbu.
+    const name = nameFromLogin(login);
     state.setUserName(name);
     state.setEmail(emailFrom(name));
     state.setAvatarColor(randomAvatarColor());
@@ -39,13 +39,13 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
       <section className="login-promo">
         <div>
           <div className="promo-brand">
-            <TukeLogo size={38} />
+            <TukeLogo size={34} />
             <span>Erasmus+ TUKE</span>
           </div>
           <h1>
-            {t("Objav svet.", "Discover the world.")}
+            {t("Tvoj Erasmus", "Your Erasmus")}
             <br />
-            {t("Začni na TUKE.", "Start at TUKE.")}
+            {t("začína tu.", "starts here.")}
           </h1>
           <p>{t("Všetko k tvojej mobilite na jednom mieste.", "Everything about your mobility in one place.")}</p>
           <button
@@ -67,8 +67,6 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
       <section className="login-panel">
         <LanguageSwitch className="login-language" />
         <div className="login-form">
-          <TukeLogo />
-          <p className="eyebrow">FEI TUKE</p>
           <h2>{t("Prihlásenie", "Sign in")}</h2>
           <p>
             {showCredentials
@@ -80,7 +78,9 @@ export function LoginPage({ credentials = false }: { credentials?: boolean }) {
           </p>
           {!showCredentials ? (
             <>
+              {/* Prvý krok: veľké čierne tlačidlo prihlásenia cez TUKE (ako „Prihlásiť sa cez Apple“). */}
               <PrimaryButton onClick={() => setShowCredentials(true)} className="login-main">
+                <TukeLogo size={24} />
                 {t("Prihlásiť sa cez TUKE", "Sign in with TUKE")}
               </PrimaryButton>
               <TextButton onClick={() => nav("/vyzvy")}>{t("Pozrieť výzvy bez prihlásenia", "View calls without signing in")}</TextButton>

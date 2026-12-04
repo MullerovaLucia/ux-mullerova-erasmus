@@ -1,7 +1,7 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Badge, Block, BlockTitle, Card, List, ListItem } from "konsta/react";
-import { ButtonListItem } from "../components/ButtonListItem";
+import { Block, BlockTitle, Card, List, ListItem } from "konsta/react";
+import { requiredDocuments } from "../data/mockData";
 import { TextButton } from "../components/SecondaryButton";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Icon } from "../components/Icon";
@@ -50,14 +50,48 @@ const nextPhases = [
   ["Po mobilite", "Odovzdáš potvrdenia, dáš si uznať predmety a vyplníš správu.", 4, "After mobility", "Hand in confirmations, get courses recognised and fill in the report."],
 ] as const;
 
+// Kritériá výberu (rovnaké ako v Detaile výzvy): [SK, EN].
+const criteria = [
+  ["Študijné výsledky", "Study results"],
+  ["Jazyková spôsobilosť", "Language skills"],
+  ["Motivačný list v angličtine", "Motivation letter in English"],
+  ["Angažovanosť pre fakultu", "Involvement in faculty life"],
+];
+
+// Čo bude treba v ďalších krokoch (len informácia, preto bodky). Vychádza z popisov fáz vyššie
+// a zo štandardného postupu Erasmus+: [SK, EN].
+const nominationNeeds = [
+  ["Prihláška na partnerskú univerzitu", "Application to the partner university"],
+  ["Akceptačný list od partnerskej univerzity", "Letter of acceptance from the partner university"],
+];
+const phaseNeeds = [
+  [
+    ["Learning Agreement (dohoda o predmetoch)", "Learning Agreement"],
+    ["Cestovné a zdravotné poistenie", "Travel and health insurance"],
+    ["Zmluva o grante", "Grant agreement"],
+  ],
+  [
+    ["Potvrdenie o príchode", "Certificate of arrival"],
+    ["Zmeny v Learning Agreement (ak treba)", "Changes to the Learning Agreement (if needed)"],
+  ],
+  [
+    ["Potvrdenie o dĺžke pobytu", "Confirmation of the length of stay"],
+    ["Výpis známok z partnerskej školy", "Transcript of records from the partner university"],
+    ["Žiadosť o uznanie predmetov", "Request for course recognition"],
+    ["Záverečná správa (EU Survey)", "Final report (EU Survey)"],
+  ],
+];
+
 export function OverviewPage() {
   const nav = useNavigate();
   // Bez prihlásenia nevieme, kto je používateľ – zobrazí sa všeobecná verzia bez mena a bez aktuálneho kroku.
   const { loggedIn, userName } = useAppState();
   const { t } = useLang();
-  // Ktorá položka má rozbalené „Čo budeš potrebovať“ (null = žiadna).
-  const [open, setOpen] = useState<string | null>(null);
-  const toggle = (key: string) => setOpen(open === key ? null : key);
+  // Ktoré karty majú rozbalený zoznam (každá sa rozbaľuje samostatne).
+  const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const isOpen = (key: string) => openKeys.includes(key);
+  const toggle = (key: string) =>
+    setOpenKeys((old) => (old.includes(key) ? old.filter((k) => k !== key) : [...old, key]));
 
   return (
     <div className="page content enter">
@@ -112,57 +146,132 @@ export function OverviewPage() {
         <PrimaryButton onClick={() => nav("/vyzvy")}>{t("Vybrať výzvu a prihlásiť sa", "Choose a call and apply")}</PrimaryButton>
       </Card>
 
-      <BlockTitle large>{t("Ako prebieha prihláška na študijný pobyt", "How the study stay application works")}</BlockTitle>
-      <List strong inset dividers>
+      <BlockTitle large>{t("Fáza 1: Prihláška a výber", "Phase 1: Application and selection")}</BlockTitle>
+      <div className="step-cards">
         {applicationSteps.map((s, i) => {
           const key = `step-${i}`;
+          const current = loggedIn && i === 0;
+          // Obsah máme len tam, kde ho aplikácia pozná: pri Prihláške dokumenty (dajú sa odškrtnúť),
+          // pri Výberovom konaní kritériá výberu (len informácia, preto bodky).
+          const docs = i === 0 ? requiredDocuments : null;
+          const info =
+            i === 1
+              ? criteria.map((c) => t(c[0], c[1]))
+              : i === 2
+                ? nominationNeeds.map((c) => t(c[0], c[1]))
+                : null;
+          const count = docs?.length ?? info?.length ?? 0;
+          const needsLabel =
+            i === 1 ? t("Podľa čoho ťa vyberú", "How you are selected") : t("Čo budeš potrebovať", "What you will need");
           return (
-            <Fragment key={key}>
-              <ButtonListItem
-                title={t(s.title, s.en.title)}
-                subtitle={t(s.when, s.en.when)}
-                text={t(s.text, s.en.text)}
-                media={<span className="step-number">{i + 1}</span>}
-                after={loggedIn && i === 0 ? <Badge colors={{ bg: "bg-primary" }}>{t("Teraz", "Now")}</Badge> : undefined}
-                onClick={() => toggle(key)}
-                expanded={open === key}
-                footer={`${t("Čo budeš potrebovať", "What you will need")} (${s.needs})`}
-              />
-              {open === key && (
-                <ListItem text={t("Doklady, potvrdenia a údaje uvedené v príslušnom kroku.", "Documents, confirmations and details listed in that step.")} />
-              )}
-            </Fragment>
-          );
-        })}
-      </List>
-
-      <BlockTitle large>{t("Ako prebiehajú ďalšie fázy", "How the next phases work")}</BlockTitle>
-      <List strong inset dividers>
-        {nextPhases.map(([titleSk, textSk, needs, titleEn, textEn], i) => {
-          const title = t(titleSk, titleEn);
-          const key = `phase-${i}`;
-          return (
-            <Fragment key={key}>
-              <ButtonListItem
-                title={title}
-                media={<span className="step-number">{i + 2}</span>}
-                text={t(textSk, textEn)}
-                onClick={() => toggle(key)}
-                expanded={open === key}
-                footer={`${t("Čo budeš potrebovať", "What you will need")} (${needs})`}
-              />
-              {open === key && (
-                <ListItem
-                  text={t(
-                    `Dokumenty a potvrdenia potrebné pre fázu ${title.toLowerCase()}.`,
-                    `Documents and confirmations needed for the ${title.toLowerCase()} phase.`,
+            <Card key={key} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
+              <div className="step-card-head">
+                {/* Kroky 1. fázy: 1a, 1b, 1c (aby sa nebili s číslami ďalších fáz 2–4). */}
+                <span className="step-number big">1{"abc"[i]}</span>
+              </div>
+              <h3>
+                {t(s.title, s.en.title)}
+                {/* Aktuálny krok je zvýraznený rámom; čítačke obrazovky to povieme textom. */}
+                {current && <span className="sr-only"> ({t("aktuálny krok", "current step")})</span>}
+              </h3>
+              <b className="step-when">{t(s.when, s.en.when)}</b>
+              <p>{t(s.text, s.en.text)}</p>
+              {count > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    className="needs-toggle"
+                    aria-expanded={isOpen(key)}
+                    onClick={() => toggle(key)}
+                  >
+                    <span>
+                      {needsLabel} ({count})
+                    </span>
+                    <span className={isOpen(key) ? "chev open" : "chev"} aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                  <div className="needs-body">
+                  {isOpen(key) && docs && (
+                    <>
+                      {/* Len informácia (bez odškrtávania) – odškrtávanie je v Detaile výzvy. */}
+                      <ul className="needs-list docs">
+                        {docs.map((d) => (
+                          <li key={d.id}>
+                            <span className="doc-icon" aria-hidden="true">
+                              <Icon name="doc" size={16} />
+                            </span>
+                            <span>
+                              <b>{t(d.title, d.en.title)}</b>
+                              <small>{t(d.note, d.en.note)}</small>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button type="button" className="needs-more" onClick={() => nav("/vyzvy/erasmus-2027")}>
+                        {t("Viac o dokumentoch", "More about the documents")} ›
+                      </button>
+                    </>
                   )}
-                />
+                  {isOpen(key) && info && (
+                    <ul className="needs-list bullets">
+                      {info.map((n) => (
+                        <li key={n}>{n}</li>
+                      ))}
+                    </ul>
+                  )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span />
+                  <span />
+                </>
               )}
-            </Fragment>
+            </Card>
           );
         })}
-      </List>
+      </div>
+
+      <BlockTitle large>{t("Ďalšie fázy", "Next phases")}</BlockTitle>
+      <div className="step-cards">
+        {nextPhases.map(([titleSk, textSk, , titleEn, textEn], i) => {
+          const key = `phase-${i}`;
+          const items = phaseNeeds[i].map((c) => t(c[0], c[1]));
+          return (
+            <Card key={titleSk} className="step-card" contentWrap={false}>
+              <div className="step-card-head">
+                <span className="step-number big">{i + 2}</span>
+              </div>
+              <h3>{t(titleSk, titleEn)}</h3>
+              <span />
+              <p>{t(textSk, textEn)}</p>
+              <button
+                type="button"
+                className="needs-toggle"
+                aria-expanded={isOpen(key)}
+                onClick={() => toggle(key)}
+              >
+                <span>
+                  {t("Čo budeš potrebovať", "What you will need")} ({items.length})
+                </span>
+                <span className={isOpen(key) ? "chev open" : "chev"} aria-hidden="true">
+                  ›
+                </span>
+              </button>
+              <div className="needs-body">
+                {isOpen(key) && (
+                  <ul className="needs-list bullets">
+                    {items.map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
 
       <Block strong inset className="bip-note">
         <Icon name="info" size={18} />
@@ -178,7 +287,7 @@ export function OverviewPage() {
           text={t("Máš otázku k mobilite? Napíš na erasmus.fei@tuke.sk alebo príď na konzultácie.", "Have a question about mobility? Write to erasmus.fei@tuke.sk or come to office hours.")}
           footer={t("Napísať koordinátorovi", "Write to the coordinator")}
           media={
-            <span className="icon-tile orange" aria-hidden="true">
+            <span className="icon-tile soft" aria-hidden="true">
               <Icon name="mail" />
             </span>
           }

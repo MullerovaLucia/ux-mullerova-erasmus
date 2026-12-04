@@ -138,7 +138,12 @@ export function CallDetailPage() {
                 label
                 title={t(d.title, d.en.title)}
                 text={t(d.note, d.en.note)}
-                media={<Checkbox />}
+                media={
+                  <Checkbox
+                    checked={state.preparedDocs.includes(d.id)}
+                    onChange={() => state.togglePreparedDoc(d.id)}
+                  />
+                }
               />
             ))}
           </List>

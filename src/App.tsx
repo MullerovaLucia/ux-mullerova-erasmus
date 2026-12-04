@@ -20,7 +20,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LoginPage />} />
-      <Route path="/login" element={<LoginPage credentials />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<Layout />}>
         <Route path="/prehlad" element={<OverviewPage />} />
         <Route path="/vyzvy" element={<CallsPage />} />

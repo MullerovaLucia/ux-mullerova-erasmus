@@ -43,6 +43,7 @@ export function DestinationsPage() {
   return (
     <>
       <PageHero
+        compact
         title={t("Destinácie", "Destinations")}
         subtitle={t(
           `${SCHOOL_COUNT} partnerských škôl v ${COUNTRY_COUNT} krajinách. Vyber krajinu na mape alebo v zozname.`,

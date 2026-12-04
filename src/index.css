@@ -2079,3 +2079,336 @@ body:has(.app-sheet) .mobile-tabs {
   font-size: 14px !important;
   font-weight: 650 !important;
 }
+/* ---------- Prihlásenie: zjednotené písmo, šírky a zarovnanie ---------- */
+.login-promo h1 {
+  font-weight: 700;
+  font-size: clamp(42px, 4.8vw, 66px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+.login-promo p {
+  font-size: 19px;
+}
+/* Karta s výzvou a slideshow majú rovnakú šírku. */
+.login-promo .open-call,
+.login-promo .slideshow {
+  width: 100%;
+  max-width: 560px;
+}
+.open-call em {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+.login-form h2 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* Polia prihlásenia ako iOS skupina (sivý podklad), zarovnané s tlačidlom. */
+.login-form .k-list {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.login-form .k-list,
+.login-form .k-list > ul {
+  background: #f2f2f7 !important;
+}
+/* Prihlásenie bez erbu: väčší nadpis, všetko zarovnané vľavo na jednej línii. */
+.login-form h2 {
+  font-size: 46px;
+  line-height: 1.05;
+  margin: 0;
+}
+.login-form > p:not(.eyebrow) {
+  margin: 0 0 14px;
+}
+.login-form > .text-link {
+  margin-top: 6px;
+  padding: 0;
+}
+/* Prvý krok prihlásenia: veľké čierne tlačidlo s erbom TUKE. */
+.login-main {
+  /* Hnedé tlačidlo – ladí s ľavou stranou (rovnaká farba ako zvyšok aplikácie). */
+  background: var(--primary) !important;
+  color: #fff !important;
+  min-height: 62px !important;
+  font-size: 18px !important;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(139, 94, 52, 0.3);
+}
+.login-main .tuke-logo {
+  color: #fff;
+}
+/* Textové tlačidlá pod hlavným tlačidlom zarovnané vľavo s ostatným obsahom. */
+.login-form > button:not(.login-main):not(.primary-button) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  min-height: 0;
+}
+/* Odkazy pod tlačidlom prihlásenia – rovnaký štýl (písmo, farba, bez podčiarknutia, rovnaké medzery). */
+.login-form > button:not(.login-main):not(.primary-button),
+.login-form > .text-link {
+  margin: 0;
+  padding: 0 !important;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--primary) !important;
+  text-decoration: none;
+  background: none;
+}
+.login-form > button:not(.login-main):not(.primary-button):hover,
+.login-form > .text-link:hover {
+  text-decoration: underline;
+}
+/* Pravá strana prihlásenia: teplé svetlé pozadie a obsah v bielej karte, aby nebol stratený v prázdnej ploche. */
+@media (min-width: 901px) {
+  .login-panel {
+    background: #f6f1eb;
+  }
+  .login-form {
+    background: #fff;
+    padding: 44px 40px;
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(60, 40, 20, 0.12);
+    width: min(100%, 500px);
+  }
+}
+/* Nižší pás s nadpisom (Destinácie). */
+.page-hero.compact {
+  padding-block: 22px 20px;
+}
+.page-hero.compact h1 {
+  font-size: clamp(30px, 3.2vw, 40px);
+  margin: 0 0 4px;
+}
+.page-hero.compact .hero-subtitle {
+  font-size: 17px;
+}
+.destinations {
+  padding-top: 18px;
+}
+/* Mapa sa zmestí na výšku okna (aby nebolo treba posúvať); šírka sa prispôsobí. */
+@media (min-width: 1101px) {
+  .europe-map {
+    max-height: calc(100vh - 290px);
+    min-height: 300px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+/* Svetlá ikonka (béžové pozadie, hnedá ikona) – napr. koordinátor na Prehľade, ladí s hnedou. */
+.icon-tile.soft {
+  background: #f3ebe2;
+  color: var(--primary);
+}
+/* Tmavšia obálka pri koordinátorovi. */
+.icon-tile.soft {
+  background: #eadccb;
+  color: #5e3b1f;
+}
+/* ---------- Prehľad: kroky ako karty s rámom ---------- */
+.step-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 16px 8px;
+  align-items: start;
+}
+.step-cards .step-card {
+  margin: 0;
+  padding: 22px !important;
+  border: 1.5px solid #e4d9cc;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 210px;
+}
+/* Aktuálny krok: hrubší hnedý rám. */
+.step-cards .step-card.current {
+  border: 3px solid var(--primary);
+}
+.step-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.step-number.big {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  border-radius: 12px;
+}
+.step-card h3 {
+  font-size: 20px;
+  margin: 0;
+}
+.step-card .step-when {
+  font-size: 15px;
+}
+.step-card p {
+  color: var(--secondary);
+  margin: 0;
+  line-height: 1.45;
+}
+/* Tlačidlo „Čo budeš potrebovať (5)“ a rozbalený zoznam. */
+.needs-toggle {
+  margin-top: auto;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font: inherit;
+  font-weight: 650;
+  color: var(--primary);
+  min-height: 44px;
+  text-align: left;
+}
+.needs-toggle .chev {
+  font-size: 22px;
+  transition: transform 0.2s;
+}
+.needs-toggle .chev.open {
+  transform: rotate(90deg);
+}
+.needs-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.needs-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .step-cards {
+    grid-template-columns: 1fr;
+  }
+  .step-cards .step-card {
+    min-height: 0;
+  }
+}
+.step-cards {
+  margin-top: 14px;
+}
+.step-card h3 {
+  font-weight: 700;
+}
+/* Odškrtávací zoznam dokumentov na Prehľade. */
+.needs-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.needs-list.bullets {
+  padding-left: 20px;
+  list-style: disc;
+  color: var(--text);
+}
+.needs-list.bullets li {
+  display: list-item;
+}
+.needs-list.bullets li::marker {
+  color: var(--primary);
+}
+/* Karty v jednom rade rovnako vysoké → tlačidlá „Čo budeš potrebovať“ sú na rovnakej úrovni. */
+.step-cards {
+  align-items: stretch;
+}
+/* Aktuálny krok: ešte výraznejší – hrubší rám a jemne zafarbené pozadie. */
+.step-cards .step-card.current {
+  border: 4px solid var(--primary);
+  background: #fcf8f3;
+  box-shadow: 0 12px 30px rgba(139, 94, 52, 0.18);
+}
+/* Zarovnanie kariet v rade: karty nie sú natiahnuté (rozbalí sa len tá, na ktorú klikneš),
+   popis má výšku 2 riadkov, aby boli tlačidlá „Čo budeš potrebovať“ na jednej línii. */
+.step-cards {
+  align-items: start;
+}
+.step-cards .step-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.step-cards .step-card > span:empty {
+  display: none;
+}
+.step-cards .step-card p {
+  min-height: calc(1.45em * 2);
+}
+.step-cards .needs-toggle {
+  margin-top: 4px;
+}
+/* Hrubší rám aktuálnej karty vyrovnáme menším odsadením, aby obsah sedel s ostatnými kartami. */
+.step-cards .step-card.current {
+  padding: 19.5px !important;
+}
+/* Zoznam dokumentov na Prehľade – ikonka, názov a krátka pomôcka (bez odškrtávania). */
+.needs-list.docs li {
+  align-items: flex-start;
+  gap: 10px;
+}
+.needs-list.docs li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.needs-list.docs b {
+  font-weight: 600;
+}
+.needs-list.docs small {
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.doc-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #f3ebe2;
+  color: var(--primary);
+  flex: 0 0 auto;
+}
+.needs-more {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--primary);
+  min-height: 32px;
+  text-align: left;
+}
+.needs-more:hover {
+  text-decoration: underline;
+}
+/* Aktuálny krok: ešte hrubší rám. */
+.step-cards .step-card.current {
+  border-width: 5px;
+  padding: 18.5px !important;
+}
+/* Aktuálny krok: len tmavý hrubý rám, bez farebného pozadia a hnedého tieňa. */
+.step-cards .step-card.current {
+  background: #fff;
+  box-shadow: var(--shadow);
+}
