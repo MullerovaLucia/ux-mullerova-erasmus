@@ -331,10 +331,11 @@ export function Layout() {
           </div>
         </div>
       </footer>
-      {!anonymous && (
+      {/* Spodná lišta na mobile – aj bez prihlásenia (vtedy len Výzvy a Destinácie, ako v hlavičke). */}
+      {(
         <nav className="mobile-tabs" aria-label={t("Hlavná navigácia", "Main navigation")}>
           <Tabbar labels icons>
-            {nav.map((item) => {
+            {(anonymous ? nav.slice(1, 3) : nav).map((item) => {
               const active = location.pathname.startsWith(item.to.split("/").slice(0, 2).join("/"));
               return (
                 <TabbarLink

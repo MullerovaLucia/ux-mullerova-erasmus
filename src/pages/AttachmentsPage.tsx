@@ -142,7 +142,13 @@ export function AttachmentsPage() {
                     ) : upload ? (
                       `${upload.name} · ${upload.size}`
                     ) : (
-                      t(doc.note, doc.en.note)
+                      <>
+                        {t(doc.note, doc.en.note)}
+                        {/* Na mobile je vzor/rada pod popisom (vpravo by zúžil názov dokumentu). */}
+                        <span className="doc-help-inline">
+                          <DocHelp id={doc.id} onSample={setSample} />
+                        </span>
+                      </>
                     )
                   }
                   footer={

@@ -1064,13 +1064,6 @@ button:disabled {
   .status-layout {
     grid-template-columns: 1fr;
   }
-  .app-shell:has(.topbar.anonymous) {
-    padding-bottom: 0;
-  }
-  .app-shell:has(.topbar.anonymous) footer {
-    margin-bottom: 0;
-    padding-bottom: 28px;
-  }
 }
 @media (max-width: 600px) {
   .topbar {
@@ -2691,8 +2684,6 @@ body:has(.app-sheet) .test-panel-button {
   align-items: start;
 }
 .detail-intro .ready {
-  position: sticky;
-  top: 90px;
   align-items: stretch;
   text-align: left;
   justify-content: flex-start;
@@ -2971,13 +2962,6 @@ footer.site-footer a:hover {
   }
   .footer-contact {
     text-align: left;
-  }
-  .app-shell:has(.topbar.anonymous) footer.site-footer {
-    padding-bottom: 72px;
-  }
-  /* Neprihlásený nemá spodnú lištu, tlačidlo môže byť úplne dole. */
-  .app-shell:has(.topbar.anonymous) .test-panel-button {
-    bottom: 16px;
   }
 }
 
@@ -3920,4 +3904,214 @@ footer.site-footer a:hover {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+
+
+/* ---------- Detail výzvy: vpravo údaje + tlačidlo v jednej karte ---------- */
+.detail-intro .ready {
+  align-items: stretch !important;
+  text-align: left !important;
+  padding: 24px !important;
+}
+.detail-intro .ready .call-facts {
+  margin: 0 0 18px;
+}
+.detail-intro .ready .ready-start {
+  width: 100%;
+}
+.detail-intro .ready > .k-button:last-child,
+.detail-intro .ready > button:last-child {
+  align-self: center;
+}
+.detail-intro .ready .call-facts > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Detail výzvy: podrobnejší popis pod fotkou */
+.call-about {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: grid;
+  gap: 6px;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.call-about-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--primary);
+  font-weight: 650;
+}
+/* Detail výzvy: ľavá karta rovnako vysoká ako pravá – dorovná to fotka (pravá karta ostáva bez zmeny). */
+@media (min-width: 901px) {
+  .detail-intro {
+    align-items: stretch !important;
+  }
+  .detail-intro .image-card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0 !important;
+  }
+  .detail-intro .call-photo {
+    flex: 1 1 0; /* fotka nemá vlastnú výšku – vyplní len miesto, ktoré ostane do výšky pravej karty */
+    min-height: 200px;
+    height: 0;
+    aspect-ratio: auto !important;
+    object-fit: cover;
+  }
+  .detail-intro .ready {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* ---------- Mobil a tablet: opravy pretekania do strany ---------- */
+/* Skrytá nápoveda (i) nesmie zaberať miesto – inak sa stránka na mobile dá posúvať do strany. */
+.info-tip [role="tooltip"] {
+  display: none;
+}
+.info-tip:hover [role="tooltip"],
+.info-tip:focus [role="tooltip"],
+.info-tip:focus-within [role="tooltip"] {
+  display: block;
+}
+@media (max-width: 600px) {
+  /* Na mobile sa nápoveda ukáže ako bublina na šírku obrazovky nad spodnou lištou, nikdy nie mimo obrazovky. */
+  .info-tip [role="tooltip"] {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 104px;
+    width: auto;
+    transform: none;
+    z-index: 60;
+    font-size: 14px;
+  }
+}
+/* Stav prihlášky: stĺpce sa nesmú rozšíriť podľa dlhého e-mailu. */
+.status-layout > * {
+  min-width: 0;
+}
+.status-success b,
+.status-side-card a {
+  overflow-wrap: anywhere;
+}
+
+/* Vzory k dokumentom: na počítači vpravo, na mobile pod popisom. */
+.doc-help-inline {
+  display: none;
+}
+@media (max-width: 600px) {
+  .k-list-item-after .doc-help,
+  [class*="ms-auto"] > .doc-help {
+    display: none;
+  }
+  .doc-help-inline {
+    display: block;
+  }
+  .doc-help-inline .doc-help {
+    max-width: none;
+    text-align: left;
+    margin-top: 4px;
+  }
+  /* Prílohy: poznámka a tlačidlo Hotovo pod sebou */
+  .attach-actions {
+    flex-direction: column-reverse;
+    align-items: stretch !important;
+  }
+  .attach-actions .primary-button {
+    width: 100% !important;
+  }
+  .attach-actions .actions-hint {
+    text-align: center;
+  }
+}
+/* Zhrnutie: celý text bez skracovania „…“ (napr. dlhé názvy škôl) */
+.summary-list [class*="line-clamp"],
+.summary-list [class*="truncate"],
+.summary-list .k-list-item-text {
+  -webkit-line-clamp: unset !important;
+  display: block !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+/* Popisy v zoznamoch (dokumenty) bez skracovania „…“, aby bolo vidno aj vzor pod popisom. */
+.attachments [class*="line-clamp"],
+.detail-intro ~ section [class*="line-clamp"] {
+  -webkit-line-clamp: unset !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+/* ---------- Prihlásenie na tablete: kompaktné, prihlásenie hneď pod hnedým pásom ---------- */
+/* Platí aj pre tablet na výšku (napr. iPad 1024 px), kde by dva stĺpce boli príliš úzke. */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1180px) and (orientation: portrait) {
+  .login-screen {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto 1fr; /* hnedý pás len taký vysoký ako jeho obsah, zvyšok obrazovky patrí prihláseniu */
+    height: auto !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible !important;
+  }
+  .login-promo {
+    padding: 28px 48px 32px;
+    min-height: 0 !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+  .login-promo .slideshow,
+  .login-promo .city-art {
+    display: none !important;
+  }
+  .login-panel {
+    place-items: start center !important;
+  }
+  .login-promo h1 {
+    margin: 28px 0 10px;
+  }
+  .login-promo .open-call {
+    max-width: 520px;
+  }
+  .login-panel {
+    min-height: 0;
+    padding: 40px 48px 56px;
+  }
+  .login-language {
+    top: 20px;
+    right: 48px;
+  }
+  .login-form {
+    width: 100%;
+    max-width: 460px;
+    margin: 12px auto 0;
+  }
+}
+
+/* ---------- Päta na tablete: dva prehľadné riadky (logo + kontakt, pod nimi odkazy) ---------- */
+@media (min-width: 601px) and (max-width: 900px) {
+  .site-footer-inner {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand contact"
+      "links links";
+    align-items: center;
+    gap: 14px 24px !important;
+    padding-inline: 32px !important;
+  }
+  .footer-brand {
+    grid-area: brand;
+  }
+  .footer-contact {
+    grid-area: contact;
+    text-align: right !important;
+  }
+  .footer-links {
+    grid-area: links;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
 }

@@ -67,14 +67,25 @@ export function CallDetailPage() {
                 )}
               </InfoTip>
             </h2>
+            {/* Text podľa výzvy na erasmus.tuke.sk (vlastnými slovami), bez opisu postupu prihlásenia. */}
             <p>
               {t(
-                "Semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí. Vyberieš si školy, vyplníš údaje a priložíš dokumenty.",
-                "A semester or year-long study stay at a partner university abroad. You choose schools, fill in your details and attach documents.",
+                "Úsek zahraničných vzťahov a mobility TUKE vyhlasuje výzvu na semestrálny alebo ročný študijný pobyt na partnerskej univerzite v zahraničí v akademickom roku 2027/28. Výhodné pobyty ponúkajú aj univerzity aliancie Ulysseus, ktorej je TUKE súčasťou.",
+                "The TUKE Office of International Relations and Mobility announces a call for a semester or year-long study stay at a partner university abroad in the academic year 2027/28. Universities of the Ulysseus alliance, which TUKE is part of, also offer attractive stays.",
               )}
             </p>
-            {/* Kľúčové údaje – len to, čo už v aplikácii je (počty škôl, termín, grant zo Zhrnutia). */}
+          </Card>
+          <Card className="ready" contentWrap={false}>
+            {/* Kľúčové údaje pri tlačidle – všetko na rozhodnutie (termín, dĺžka, grant) je na jednom mieste. */}
             <dl className="call-facts">
+              <div>
+                <dt>{t("Termín prihlášky", "Deadline")}</dt>
+                <dd>{t("do 10. 3. 2027", "by 10 March 2027")}</dd>
+              </div>
+              <div>
+                <dt>{t("Dĺžka", "Length")}</dt>
+                <dd>{t("Jeden semester alebo celý akademický rok", "One semester or a full academic year")}</dd>
+              </div>
               <div>
                 <dt>{t("Pre koho", "Who")}</dt>
                 <dd>{t("Študenti FEI (Bc., Ing., PhD.)", "FEI students (Bachelor’s, Master’s, PhD)")}</dd>
@@ -86,23 +97,13 @@ export function CallDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt>{t("Dĺžka", "Length")}</dt>
-                <dd>{t("Jeden semester alebo celý akademický rok", "One semester or a full academic year")}</dd>
-              </div>
-              <div>
-                <dt>{t("Termín prihlášky", "Deadline")}</dt>
-                <dd>{t("do 10. 3. 2027", "by 10 March 2027")}</dd>
-              </div>
-              <div>
                 <dt>{t("Grant", "Grant")}</dt>
                 <dd>
-                  {t("Mesačný príspevok podľa krajiny", "Monthly allowance by country")} · <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
+                  {t("Mesačný príspevok podľa krajiny", "Monthly allowance by country")}
                 </dd>
               </div>
             </dl>
-          </Card>
-          <Card className="ready" contentWrap={false}>
-            {/* Len hlavná akcia: veľké tlačidlo a pod ním pripomienka termínu. */}
+
             <PrimaryButton onClick={start} className="ready-start">
               {state.loggedIn
                 ? t("Začať prihlášku", "Start application")
@@ -168,7 +169,14 @@ export function CallDetailPage() {
                 key={d.id}
                 label
                 title={t(d.title, d.en.title)}
-                text={t(d.note, d.en.note)}
+                text={
+                  <>
+                    {t(d.note, d.en.note)}
+                    <span className="doc-help-inline">
+                      <DocHelp id={d.id} onSample={() => setSample(true)} />
+                    </span>
+                  </>
+                }
                 // Vzor / rada k dokumentu vpravo – rovnako ako v Prílohách
                 after={<DocHelp id={d.id} onSample={() => setSample(true)} />}
                 media={

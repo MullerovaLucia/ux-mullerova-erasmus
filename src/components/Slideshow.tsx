@@ -7,9 +7,9 @@ import { useLang } from "../state/Language";
 const slides = [
   { src: "/mesta/foto5.jpg", alt: "Skalnaté pobrežie s tyrkysovým morom a piesočnou plážou", altEn: "A rocky coast with turquoise sea and a sandy beach", caption: "" },
   { src: "/mesta/foto1.jpg", alt: "Skalné veže v horách pri západe slnka", altEn: "Rock towers in the mountains at sunset", caption: "" },
-  { src: "/mesta/foto2.jpg", alt: "Osvetlený secesný palác na námestí v noci", altEn: "An illuminated Art Nouveau palace on a square at night", caption: "" },
   { src: "/mesta/foto3.jpg", alt: "Rieka s vŕbami a mostíkom na jeseň", altEn: "A river with willows and a small bridge in autumn", caption: "" },
   { src: "/mesta/foto4.jpg", alt: "Nočný pohľad na svetlá mesta z kopca", altEn: "Night view of city lights from a hill", caption: "" },
+  { src: "/mesta/foto6.jpg", alt: "Horské údolie so svetlom slnka medzi oblakmi", altEn: "A mountain valley with sunlight breaking through the clouds", caption: "" },
 ];
 
 // Vlastný komponent – iOS/Konsta slideshow nemá.
