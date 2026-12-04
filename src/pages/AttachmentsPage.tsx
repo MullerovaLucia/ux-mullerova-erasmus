@@ -7,6 +7,7 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { InfoTip } from "../components/InfoTip";
 import { PageHero } from "../components/PageHero";
+import { ApplicationSteps } from "../components/ApplicationSteps";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { useLang } from "../state/Language";
@@ -63,8 +64,8 @@ export function AttachmentsPage() {
   return (
     <>
       <PageHero
-        back={{ to: "/prihlaska", label: t("Späť na prihlášku", "Back to application") }}
-        eyebrow={t("Časť 3 z 3", "Part 3 of 3")}
+        back={{ to: "/prihlaska", label: t("Prihláška", "Application") }}
+        aside={<ApplicationSteps current={2} />}
         title={t("Prílohy", "Attachments")}
         subtitle={
           <>

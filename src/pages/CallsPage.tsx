@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { calls, dateEn, filterLabels } from "../data/mockData";
-import { Badge, Card, Checkbox, List, ListItem } from "konsta/react";
+import { Badge, Button, Card, Checkbox, List, ListItem } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { SecondaryButton, TextButton } from "../components/SecondaryButton";
 import { ButtonListItem } from "../components/ButtonListItem";
@@ -30,6 +30,26 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
         (c) =>
           (type === "Všetky" || c.type === type) && (status === "Všetky" || c.status === status),
       );
+  // Escape zatvorí výber filtra a fokus sa vráti na tlačidlo filtra.
+  useEffect(() => {
+    if (!activeFilter) return;
+    const id = activeFilter === "type" ? "filter-type" : "filter-status";
+    const first = setTimeout(
+      () => (document.querySelector(".filter-popover button") as HTMLElement | null)?.focus(),
+      50,
+    );
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveFilter(null);
+        document.getElementById(id)?.focus();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("keydown", key);
+    };
+  }, [activeFilter]);
   const announce = () => {
     state.setNotifications(1);
     state.setNewCall(true);
@@ -50,23 +70,92 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
             : t("Nájdi si študijný pobyt alebo krátkodobý BIP.", "Find a study stay or a short-term BIP.")
         }
       />
-      <div className="page content enter">
+      <div className="page content enter calls-page">
         {!anonymous && (
           <div className="filter-summary">
-            <List strong inset className="filter-buttons" aria-label={t("Filtre výziev", "Call filters")}>
-              <ButtonListItem
-                title={t("Typ", "Type")}
-                after={label(type)}
-                onClick={() => setActiveFilter("type")}
-              />
-              <ButtonListItem
-                title={t("Stav", "Status")}
-                after={label(status)}
-                onClick={() => setActiveFilter("status")}
-              />
-            </List>
-            <strong>
-              {t("Zobrazené", "Showing")}: {filtered.length} {t("výziev", "calls")}
+            {/* Filtre ako dve „pilulky“ vedľa seba (iOS štýl), počet výziev vpravo. */}
+            <div className="filter-pills" role="group" aria-label={t("Filtre výziev", "Call filters")}>
+              <Button
+                tonal
+                rounded
+                inline
+                className="filter-pill"
+                id="filter-type"
+                aria-haspopup="true"
+                aria-expanded={activeFilter === "type"}
+                onClick={() => setActiveFilter(activeFilter === "type" ? null : "type")}
+              >
+                <span className="filter-pill-label">{t("Typ", "Type")}:</span> {label(type)}
+                <span aria-hidden="true" className="filter-pill-chev">
+                  <Icon name="chevron" size={14} />
+                </span>
+              </Button>
+              <Button
+                tonal
+                rounded
+                inline
+                className="filter-pill"
+                id="filter-status"
+                aria-haspopup="true"
+                aria-expanded={activeFilter === "status"}
+                onClick={() => setActiveFilter(activeFilter === "status" ? null : "status")}
+              >
+                <span className="filter-pill-label">{t("Stav", "Status")}:</span> {label(status)}
+                <span aria-hidden="true" className="filter-pill-chev">
+                  <Icon name="chevron" size={14} />
+                </span>
+              </Button>
+              {/* Výber filtra sa otvorí priamo pod tlačidlom (rozbaľovacia ponuka). */}
+              {activeFilter && (
+                <>
+                  <div className="filter-backdrop" onClick={() => setActiveFilter(null)} />
+                  <div
+                    className="filter-popover"
+                    // Ponuka začína presne pod tlačidlom, ktoré ju otvorilo.
+                    style={{
+                      left:
+                        (document.getElementById(activeFilter === "type" ? "filter-type" : "filter-status")
+                          ?.offsetLeft ?? 0) + "px",
+                    }}
+                    role="dialog"
+                    aria-label={
+                      activeFilter === "status"
+                        ? t("Vybrať stav výzvy", "Choose call status")
+                        : t("Vybrať typ výzvy", "Choose call type")
+                    }
+                  >
+                    <List strong inset className="filter-options">
+                      {(activeFilter === "type"
+                        ? ["Všetky", "Študijný pobyt", "BIP"]
+                        : ["Všetky", "Otvorené", "Zatvorené"]
+                      ).map((value) => {
+                        const selected = activeFilter === "type" ? type === value : status === value;
+                        return (
+                          <ButtonListItem
+                            key={value}
+                            title={label(value)}
+                            chevron={false}
+                            pressed={selected}
+                            after={selected ? <Icon name="check" size={20} /> : undefined}
+                            onClick={() => {
+                              if (activeFilter === "type") setType(value);
+                              else setStatus(value);
+                              setActiveFilter(null);
+                            }}
+                          />
+                        );
+                      })}
+                    </List>
+                  </div>
+                </>
+              )}
+            </div>
+            <strong className="filter-count" aria-live="polite">
+              {t("Zobrazené", "Showing")}: {filtered.length}{" "}
+              {t(
+                filtered.length === 1 ? "výzva" : filtered.length > 1 && filtered.length < 5 ? "výzvy" : "výziev",
+                filtered.length === 1 ? "call" : "calls",
+              )}
             </strong>
           </div>
         )}
@@ -74,30 +163,47 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
           <List strong inset className="call-list">
             {filtered.map((call) => {
               const open = call.status === "Otvorené";
-              const item = {
-                title: t(call.title, call.en.title),
-                subtitle: (
-                  <span className="call-meta">
-                    <Badge colors={{ bg: open ? "bg-green-600" : "bg-gray-400" }}>
+              const clickable = call.id === 1; // detail má zatiaľ len výzva 1
+              // Celý obsah riadku ako mriežka: vľavo názov, typ a popis; vpravo stav, termín, zostávajúce dni.
+              const row = (
+                <span className="call-row">
+                  <span className="call-main">
+                    <b className="call-title">{t(call.title, call.en.title)}</b>
+                    <span className="call-type">{label(call.type)}</span>
+                    <span className="call-desc">{t(call.description, call.en.description)}</span>
+                  </span>
+                  <span className="call-side">
+                    <Badge colors={{ bg: open ? "bg-[#5b7a3a]" : "bg-gray-500" }}>
                       {label(call.status).toLowerCase()}
                     </Badge>
                     <b>
                       {t("do", "by")} {t(call.deadline, dateEn(call.deadline))}
                     </b>
                     {"days" in call && (
-                      <em>{t(`zostáva ${call.days} dní`, `${call.days} days left`)}</em>
+                      // Menej ako 30 dní = blíži sa termín → oranžová (naliehavejšie ako žltá).
+                      <em className={call.days <= 30 ? "soon" : ""}>
+                        {t(`zostáva ${call.days} dní`, `${call.days} days left`)}
+                      </em>
                     )}
                   </span>
-                ),
-                text: t(call.description, call.en.description),
+                  <span className="call-chev" aria-hidden="true">
+                    {clickable && <Icon name="chevron" size={18} />}
+                  </span>
+                </span>
+              );
+              const item = {
+                title: row,
+                titleWrapClassName: "call-title-wrap",
+                chevron: false,
                 media: (
-                  <span className={`icon-tile ${open ? "green" : "gray"}`} aria-hidden="true">
-                    <Icon name="calendar" />
+                  // Ikona podľa typu výzvy (stav už ukazuje štítok vpravo):
+                  // študijný pobyt = čiapka, BIP = lietadlo. Zatvorené výzvy sú sivé.
+                  <span className={`icon-tile ${open ? "soft" : "gray"}`} aria-hidden="true">
+                    <Icon name={call.type === "BIP" ? "plane" : "cap"} />
                   </span>
                 ),
               };
-              // Detail má zatiaľ len výzva 1, ostatné sa nedajú otvoriť.
-              return call.id === 1 ? (
+              return clickable ? (
                 <ButtonListItem key={call.id} {...item} onClick={() => nav("/vyzvy/erasmus-2027")} />
               ) : (
                 <ListItem key={call.id} {...item} />
@@ -137,39 +243,6 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
           </Card>
         )}
       </div>
-      {activeFilter && (
-        <Modal
-          title={
-            activeFilter === "type"
-              ? t("Vybrať typ výzvy", "Choose call type")
-              : t("Vybrať stav výzvy", "Choose call status")
-          }
-          onClose={() => setActiveFilter(null)}
-        >
-          <List strong inset className="filter-options">
-            {(activeFilter === "type"
-              ? ["Všetky", "Študijný pobyt", "BIP"]
-              : ["Všetky", "Otvorené", "Zatvorené"]
-            ).map((value) => {
-              const selected = activeFilter === "type" ? type === value : status === value;
-              return (
-                <ButtonListItem
-                  key={value}
-                  title={label(value)}
-                  chevron={false}
-                  pressed={selected}
-                  after={selected ? <Icon name="check" size={20} /> : undefined}
-                  onClick={() => {
-                    if (activeFilter === "type") setType(value);
-                    else setStatus(value);
-                    setActiveFilter(null);
-                  }}
-                />
-              );
-            })}
-          </List>
-        </Modal>
-      )}
       {notify && (
         <Modal
           title={t("Upozorniť ma na novú výzvu", "Notify me about a new call")}

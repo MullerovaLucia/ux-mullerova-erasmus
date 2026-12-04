@@ -16,10 +16,18 @@ export function Icon({
     | "close"
     | "plane"
     | "edit"
-    | "globe";
+    | "globe"
+    | "cap";
   size?: number;
 }) {
   const paths: Record<string, React.ReactNode> = {
+    // promočná čiapka – študijný pobyt
+    cap: (
+      <>
+        <path d="M2 9.5 12 5l10 4.5-10 4.5z" />
+        <path d="M6 11.3V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.7M22 9.5V15" />
+      </>
+    ),
     globe: (
       <>
         <circle cx="12" cy="12" r="9" />

@@ -4,6 +4,7 @@ import { useAppState } from "../state/AppState";
 import { Block, BlockTitle, List, ListInput, ListItem, Radio } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { PageHero } from "../components/PageHero";
+import { ApplicationSteps } from "../components/ApplicationSteps";
 import { Icon } from "../components/Icon";
 import { useLang } from "../state/Language";
 
@@ -24,8 +25,8 @@ export function DataPage() {
   return (
     <>
       <PageHero
-        back={{ to: "/prihlaska", label: t("Späť na prihlášku", "Back to application") }}
-        eyebrow={t("Časť 2 z 3", "Part 2 of 3")}
+        back={{ to: "/prihlaska", label: t("Prihláška", "Application") }}
+        aside={<ApplicationSteps current={1} />}
         title={t("Údaje", "Details")}
         subtitle={t(
           "Údaje sú vyplnené z TUKE. Skontroluj ich a doplň, čo chýba.",

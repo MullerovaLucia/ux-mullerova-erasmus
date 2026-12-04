@@ -18,7 +18,7 @@ export function CityIllustration({ small = false }: { small?: boolean }) {
       <circle cx="430" cy="52" r="25" fill="#ffcc5c" />
       <path
         d="M0 170c82-55 132-18 200-60 68-42 111 42 190 2 58-30 95-12 130 6v102H0z"
-        fill="#9ed7b2"
+        fill="#c3cfa5"
       />
       <path d="M0 184h520v36H0z" fill="#cfa77c" />
       <g fill="#fff">

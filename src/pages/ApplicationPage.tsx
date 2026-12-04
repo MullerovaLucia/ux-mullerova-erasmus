@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { Card } from "konsta/react";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { SecondaryButton } from "../components/SecondaryButton";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { useLang } from "../state/Language";
@@ -48,18 +49,22 @@ export function ApplicationPage() {
             <span className={`icon-tile ${complete[i] ? "green" : "primary"}`} aria-hidden="true">
               {complete[i] ? <Icon name="check" /> : <b>{i + 1}</b>}
             </span>
+            {/* „Hotové“ sa nepíše (vidno to podľa zelenej fajky); čítačke to povieme skrytým textom. */}
+            {complete[i] && <span className="sr-only">{t("Hotové", "Done")}</span>}
             <div>
               <h2>{item[0]}</h2>
               <p>{item[1]}</p>
-              {complete[i] && <small>{t("Hotové", "Done")}</small>}
             </div>
-            <PrimaryButton disabled={!available[i]} onClick={() => nav(routes[i])}>
-              {complete[i]
-                ? t("Upraviť", "Edit")
-                : i === 0
-                  ? t("Začať", "Start")
-                  : t("Pokračovať", "Continue")}
-            </PrimaryButton>
+            {/* Hotová časť: menej výrazné tlačidlo „Upraviť“. Výrazné ostáva len tlačidlo ďalšieho kroku. */}
+            {complete[i] ? (
+              <SecondaryButton className="application-edit" onClick={() => nav(routes[i])}>
+                {t("Upraviť", "Edit")}
+              </SecondaryButton>
+            ) : (
+              <PrimaryButton disabled={!available[i]} onClick={() => nav(routes[i])}>
+                {i === 0 ? t("Začať", "Start") : t("Pokračovať", "Continue")}
+              </PrimaryButton>
+            )}
           </Card>
         ))}
         <div className="application-submit">

@@ -302,12 +302,27 @@ export function Layout() {
         <Outlet />
       </main>
       <TestPanel />
-      <footer>
-        <div>
-          <a href="mailto:erasmus.fei@tuke.sk">{t("Koordinátor FEI", "FEI coordinator")}</a>
-          <a href="#faq">FAQ</a>
-          <a href="#postup">{t("Postup krok za krokom", "Step-by-step guide")}</a>
-          <a href="#dokumenty">{t("Dokumenty na stiahnutie", "Documents to download")}</a>
+      {/* Päta: vľavo erb a názov, v strede odkazy (len funkčné), vpravo kontakt. */}
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="footer-brand">
+            {/* Ako ikona je len vlajka EÚ z loga Erasmus+ (text „Erasmus+“ je hneď vedľa). */}
+            <img className="footer-flag" src="/eu-flag.png" alt="" />
+            <span>
+              <b>Erasmus+ TUKE</b>
+              <small>{t("Fakulta elektrotechniky a informatiky", "Faculty of Electrical Engineering and Informatics")}</small>
+            </span>
+          </div>
+          <nav className="footer-links" aria-label={t("Odkazy v päte", "Footer links")}>
+            {/* Hlavička je prilepená hore, preto sa tu hlavné menu neopakuje. Tieto stránky ešte pribudnú. */}
+            <a href="#faq">FAQ</a>
+            <a href="#postup">{t("Postup krok za krokom", "Step-by-step guide")}</a>
+            <a href="#dokumenty">{t("Dokumenty na stiahnutie", "Documents to download")}</a>
+          </nav>
+          <div className="footer-contact">
+            <small>{t("Koordinátor Erasmus+ na FEI", "Erasmus+ coordinator at FEI")}</small>
+            <a href="mailto:erasmus.fei@tuke.sk">erasmus.fei@tuke.sk</a>
+          </div>
         </div>
       </footer>
       {!anonymous && (

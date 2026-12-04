@@ -16,7 +16,6 @@ import { InfoTip } from "../components/InfoTip";
 import { PageHero } from "../components/PageHero";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
-import { CityIllustration } from "../components/CityIllustration";
 import { useLang } from "../state/Language";
 
 export function CallDetailPage() {
@@ -37,6 +36,7 @@ export function CallDetailPage() {
   return (
     <>
       <PageHero
+        compact
         back={{ to: "/vyzvy", label: t("Späť na výzvy", "Back to calls") }}
         title={t("Erasmus+ študijný pobyt 2027/28", "Erasmus+ study stay 2027/28")}
         subtitle={
@@ -49,7 +49,12 @@ export function CallDetailPage() {
       <div className="page content enter">
         <div className="detail-intro">
           <Card className="image-card" contentWrap={false}>
-            <CityIllustration small />
+            {/* Vlastná fotka autorky (západ slnka s lietadlom). */}
+            <img
+              className="call-photo"
+              src="/mesta/vyzva.jpg"
+              alt={t("Západ slnka nad mestom a lietadlo na oblohe", "Sunset over a city with a plane in the sky")}
+            />
             <h2>
               {t("O výzve", "About the call")}{" "}
               <InfoTip>
@@ -65,20 +70,45 @@ export function CallDetailPage() {
                 "A semester or year-long study stay at a partner university abroad. You choose schools, fill in your details and attach documents.",
               )}
             </p>
-            <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
+            {/* Kľúčové údaje – len to, čo už v aplikácii je (počty škôl, termín, grant zo Zhrnutia). */}
+            <dl className="call-facts">
+              <div>
+                <dt>{t("Pre koho", "Who")}</dt>
+                <dd>{t("Študenti FEI (Bc., Ing., PhD.)", "FEI students (Bachelor’s, Master’s, PhD)")}</dd>
+              </div>
+              <div>
+                <dt>{t("Kam", "Where")}</dt>
+                <dd>
+                  {t(
+                    `${SCHOOL_COUNT} partnerských škôl v ${COUNTRY_COUNT} krajinách`,
+                    `${SCHOOL_COUNT} partner schools in ${COUNTRY_COUNT} countries`,
+                  )}{" "}
+                  · <a href="/destinacie" onClick={(e) => { e.preventDefault(); nav("/destinacie"); }}>{t("Pozrieť destinácie", "View destinations")}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>{t("Dĺžka", "Length")}</dt>
+                <dd>{t("Jeden semester alebo celý akademický rok", "One semester or a full academic year")}</dd>
+              </div>
+              <div>
+                <dt>{t("Termín prihlášky", "Deadline")}</dt>
+                <dd>{t("do 10. 3. 2027", "by 10 March 2027")}</dd>
+              </div>
+              <div>
+                <dt>{t("Grant", "Grant")}</dt>
+                <dd>
+                  {t(
+                    "Mesačný príspevok podľa krajiny, napr. Španielsko 606 € mesačne (sadzby TUKE 2026/27)",
+                    "Monthly allowance by country, e.g. Spain €606 per month (TUKE rates 2026/27)",
+                  )}{" "}
+                  · <a href="#granty">{t("Granty pre študentov", "Grants for students")}</a>
+                </dd>
+              </div>
+            </dl>
           </Card>
           <Card className="ready" contentWrap={false}>
-            <span className="icon-tile primary">
-              <Icon name="check" />
-            </span>
-            <h2>{t("Máš všetko pripravené?", "Do you have everything ready?")}</h2>
-            <p>
-              {t(
-                "Krajinu a školy si vyberieš v 1. časti prihlášky. Prihláška sa ukladá automaticky.",
-                "You choose the country and schools in part 1 of the application. The application saves automatically.",
-              )}
-            </p>
-            <PrimaryButton onClick={start}>
+            {/* Len hlavná akcia: veľké tlačidlo a pod ním pripomienka termínu. */}
+            <PrimaryButton onClick={start} className="ready-start">
               {state.loggedIn
                 ? t("Začať prihlášku", "Start application")
                 : t("Prihlásiť sa a začať prihlášku", "Sign in and start application")}
@@ -104,30 +134,42 @@ export function CallDetailPage() {
               </InfoTip>
             </span>
           </BlockTitle>
-          <p>
-            {t(
-              `${SCHOOL_COUNT} partnerských škôl v ${COUNTRY_COUNT} krajinách.`,
-              `${SCHOOL_COUNT} partner schools in ${COUNTRY_COUNT} countries.`,
-            )}
-          </p>
-          <div className="chips">
-            {partnerCountries.map((c) => (
-              <Chip
-                component="button"
-                {...{ type: "button" }}
-                onClick={() => setCountry(c.name)}
-                key={c.name}
-              >
-                {t(c.name, countryEn[c.name] ?? c.name)} {c.count}
-              </Chip>
-            ))}
-          </div>
-          <TextButton onClick={() => nav("/destinacie")}>
-            {t("Pozrieť destinácie na mape", "View destinations on the map")}
-          </TextButton>
-          <a className="text-link" href="#zmluvy">
-            {t("Zoznam bilaterálnych zmlúv FEI (PDF)", "List of FEI bilateral agreements (PDF)")}
-          </a>
+          {/* Obsah v karte, zarovnaný s nadpisom a ostatnými kartami. */}
+          <Card className="dest-chips-card" contentWrap={false}>
+            <p className="dest-chips-intro">
+              {t(
+                `${SCHOOL_COUNT} partnerských škôl v ${COUNTRY_COUNT} krajinách. Klikni na krajinu a uvidíš jej školy.`,
+                `${SCHOOL_COUNT} partner schools in ${COUNTRY_COUNT} countries. Click a country to see its schools.`,
+              )}
+            </p>
+            <p className="dest-chips-note">
+              <Icon name="info" size={16} />
+              {t(
+                "Školy si zatiaľ nevyberáš – vyberieš ich až v 1. časti prihlášky.",
+                "You don’t choose schools yet – you will choose them in part 1 of the application.",
+              )}
+            </p>
+            <div className="chips">
+              {partnerCountries.map((c) => (
+                <Chip
+                  component="button"
+                  {...{ type: "button" }}
+                  onClick={() => setCountry(c.name)}
+                  key={c.name}
+                >
+                  {t(c.name, countryEn[c.name] ?? c.name)} {c.count}
+                </Chip>
+              ))}
+            </div>
+            <div className="dest-chips-links">
+              <TextButton onClick={() => nav("/destinacie")}>
+                {t("Pozrieť destinácie na mape", "View destinations on the map")} ›
+              </TextButton>
+              <a className="dest-link" href="#zmluvy">
+                {t("Zoznam bilaterálnych zmlúv FEI (PDF)", "List of FEI bilateral agreements (PDF)")} ›
+              </a>
+            </div>
+          </Card>
         </section>
         <section>
           <BlockTitle large>{t("Príprava dokumentov", "Preparing documents")}</BlockTitle>

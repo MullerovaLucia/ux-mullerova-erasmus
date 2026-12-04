@@ -1,14 +1,17 @@
-import { useLang } from "../state/Language";
-import { countryEn } from "../data/mockData";
-export function Flag({ country }: { country: string }) {
-  const { t } = useLang();
-  const colors =
-    country === "Portugalsko" ? ["#15803d", "#ef4444"] : ["#ef4444", "#facc15", "#ef4444"];
+import { flagCode } from "../data/flags";
+
+// Malá vlajka štátu. Je len ozdobná (alt=""), lebo názov krajiny je vždy napísaný vedľa nej.
+export function Flag({ country, size = 20 }: { country: string; size?: number }) {
+  const code = flagCode[country];
+  if (!code) return null;
   return (
-    <span className="flag" aria-label={`${t("Vlajka", "Flag")}: ${t(country, countryEn[country] ?? country)}`}>
-      {colors.map((c, i) => (
-        <i key={i} style={{ background: c }} />
-      ))}
-    </span>
+    <img
+      className="flag"
+      src={`/flags/${code}.svg`}
+      alt=""
+      width={size}
+      height={Math.round((size * 3) / 4)}
+      loading="lazy"
+    />
   );
 }
