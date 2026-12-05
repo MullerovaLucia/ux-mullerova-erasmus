@@ -4045,3 +4045,69 @@ footer.site-footer a:hover {
     align-items: stretch;
   }
 }
+
+/* ---------- Prihlásenie na mobile: hnedá horná polovica, biela dolná, bez posúvania ---------- */
+@media (max-width: 600px) {
+  .login-screen {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+  .login-promo {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 22px 22px 20px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between !important;
+    overflow: hidden;
+  }
+  .login-promo h1 {
+    margin: 4vh 0 8px !important;
+    font-size: clamp(30px, 9vw, 36px) !important;
+  }
+  .login-promo p {
+    margin: 0 !important;
+    font-size: 16px;
+  }
+  .login-promo .slideshow,
+  .login-promo .city-art {
+    display: none !important;
+  }
+  .login-promo .open-call {
+    margin-top: 12px !important;
+    padding: 12px 14px !important;
+  }
+  .login-panel {
+    min-height: 0 !important;
+    padding: 18px 22px 20px !important;
+    place-items: center !important;
+    overflow-y: auto; /* len pre veľmi malé telefóny; bežne sa nič neposúva */
+  }
+  .login-language {
+    top: 12px !important;
+    right: 22px !important;
+  }
+  .login-form {
+    width: 100%;
+  }
+  .login-form h2 {
+    font-size: 30px !important;
+    margin: 0 0 6px !important;
+  }
+  .login-form > p:not(.eyebrow) {
+    margin-bottom: 14px !important;
+  }
+  .login-form .k-list {
+    margin: 8px 0 !important;
+  }
+}
+/* nízke telefóny: kratší hnedý pás bez podnadpisu */
+@media (max-width: 600px) and (max-height: 720px) {
+  .login-promo > div > p {
+    display: none;
+  }
+}
