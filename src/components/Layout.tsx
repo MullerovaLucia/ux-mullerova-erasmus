@@ -52,6 +52,18 @@ export function Layout() {
       short: t("Prihláška", "Application"),
       icon: "doc" as const,
     },
+    // Od nominácie (fáza Pred mobilitou) pribudne Learning Agreement.
+    ...(state.submitted && state.simStage >= 3
+      ? [
+          {
+            to: state.learningAgreement.submittedAt ? "/learning-agreement/stav" : "/learning-agreement",
+            // Krátko „Môj LA“ (Learning Agreement); celý názov prečíta čítačka obrazovky.
+            label: t("Môj LA", "My LA"),
+            full: t("Môj Learning Agreement", "My Learning Agreement"),
+            icon: "cap" as const,
+          },
+        ]
+      : []),
   ];
   const anonymous = !state.loggedIn;
   useEffect(() => {
@@ -79,9 +91,12 @@ export function Layout() {
             <TukeLogo />
             <span>Erasmus+ TUKE</span>
           </button>
-          <nav className="desktop-nav" aria-label={t("Hlavná navigácia", "Main navigation")}>
+          <nav
+            className="desktop-nav"
+            aria-label={t("Hlavná navigácia", "Main navigation")}
+          >
             {(anonymous ? nav.slice(1, 3) : nav).map((item) => (
-              <NavLink key={item.label} to={item.to}>
+              <NavLink key={item.label} to={item.to} aria-label={"full" in item ? item.full : undefined} title={"full" in item ? item.full : undefined}>
                 {item.label}
               </NavLink>
             ))}
@@ -334,7 +349,7 @@ export function Layout() {
       {/* Spodná lišta na mobile – aj bez prihlásenia (vtedy len Výzvy a Destinácie, ako v hlavičke). */}
       {(
         <nav className="mobile-tabs" aria-label={t("Hlavná navigácia", "Main navigation")}>
-          <Tabbar labels icons>
+          <Tabbar labels icons className={nav.length > 4 && !anonymous ? "tabs-many" : ""}>
             {(anonymous ? nav.slice(1, 3) : nav).map((item) => {
               const active = location.pathname.startsWith(item.to.split("/").slice(0, 2).join("/"));
               return (
@@ -343,6 +358,7 @@ export function Layout() {
                   active={active}
                   linkProps={{ href: item.to }}
                   aria-current={active ? "page" : undefined}
+                  aria-label={"full" in item ? item.full : undefined}
                   onClick={(e: React.MouseEvent) => {
                     e.preventDefault();
                     navigate(item.to);

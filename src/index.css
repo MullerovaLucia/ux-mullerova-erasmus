@@ -4126,3 +4126,385 @@ footer.site-footer a:hover {
     margin-top: auto !important;
   }
 }
+
+/* ---------- Mobil: profil späť v hlavičke + prihlásenie bez prázdnej plochy ---------- */
+@media (max-width: 600px) {
+  .avatar {
+    display: grid !important;
+    place-items: center;
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px;
+    font-size: 16px;
+  }
+  .avatar img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .profile-popover {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: 62px !important;
+    width: auto !important;
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+  }
+  /* hnedá polovica: väčšie logo s názvom a hneď pod ním karta výzvy, spolu na stred */
+  .login-promo > div {
+    justify-content: center;
+    gap: 26px;
+  }
+  .login-promo .open-call {
+    margin-top: 0 !important;
+  }
+  .promo-brand {
+    gap: 14px;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+  }
+  .promo-brand .tuke-logo {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* ---------- Learning Agreement (PP02) ---------- */
+.la-card {
+  padding: 26px 28px 24px;
+  border-radius: 22px;
+}
+.la-card h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.la-intro {
+  margin: 0 0 18px;
+  color: #6b5d52;
+  max-width: 70ch;
+}
+.la-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #efe6dc;
+}
+.la-head {
+  padding: 10px 14px;
+  margin: 0 -14px;
+  border: 0;
+  border-radius: 12px;
+  background: #f6f1eb;
+  font-size: 14px;
+  font-weight: 650;
+  color: #5a4637;
+}
+.la-fei b,
+.la-select b {
+  display: block;
+  font-weight: 650;
+}
+.la-fei small,
+.la-select small {
+  display: block;
+  color: #6b5d52;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.la-select {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid #e5d9cc;
+  border-radius: 14px;
+  background: #fff;
+  color: #2e1f15;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.la-select:hover {
+  background: #f6f1eb;
+}
+.la-select.picked {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.la-select:focus-visible,
+.la-offer:focus-visible {
+  outline: 3px solid rgba(139, 94, 52, 0.4);
+  outline-offset: 2px;
+}
+.la-select > svg {
+  flex: 0 0 auto;
+  color: var(--primary);
+}
+.la-placeholder {
+  color: #6b5d52;
+}
+.la-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.la-footer > b {
+  margin-right: auto;
+}
+.la-hint {
+  color: #6b5d52;
+  font-size: 14px;
+}
+.la-footer .primary-button {
+  width: auto !important;
+  min-width: 220px;
+}
+.la-modal-intro {
+  margin: 0 0 14px;
+  color: #6b5d52;
+}
+.la-offers {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.la-offer {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  padding: 14px 16px;
+  border: 1px solid #e5d9cc;
+  border-radius: 14px;
+  background: #fff;
+  color: #2e1f15;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.la-offer:hover {
+  background: #f6f1eb;
+}
+.la-offer.selected {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.la-offer b {
+  font-size: 16px;
+}
+.la-offer small {
+  color: #6b5d52;
+  font-size: 13px;
+}
+.la-offer > span {
+  font-size: 14px;
+}
+.la-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: #3f5a24;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+}
+.la-add {
+  border-style: dashed;
+  border-width: 1.5px;
+  font-weight: 650;
+  color: var(--primary);
+  justify-items: center;
+}
+.la-form {
+  margin: 0 0 16px !important;
+}
+.la-summary {
+  padding: 6px 20px;
+  border-radius: 18px;
+}
+.la-summary ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.la-summary li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #efe6dc;
+}
+.la-summary li:last-child {
+  border-bottom: 0;
+}
+.la-summary b,
+.la-summary small {
+  display: block;
+}
+.la-summary small {
+  color: #6b5d52;
+  font-size: 13px;
+}
+.la-arrow {
+  color: var(--primary);
+}
+@media (max-width: 700px) {
+  .la-card {
+    padding: 20px 16px;
+  }
+  .la-head {
+    display: none;
+  }
+  .la-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px 0;
+  }
+  .la-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .la-footer .primary-button {
+    width: 100% !important;
+  }
+  .la-summary li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .la-arrow {
+    display: none;
+  }
+}
+.la-summary {
+  margin: 0 0 20px !important;
+}
+.la-add {
+  border-color: #c4a88c;
+}
+/* Náhrada s menej ECTS ako predmet FEI – upozornenie (tmavá oranžová, kontrast AA). */
+.la-select small.la-less,
+.la-footer b.la-less {
+  color: #9a4a12;
+}
+/* Všetko vybraté, ale kreditov je málo – hláška červenou. */
+.la-hint.la-error {
+  color: #c62828;
+  font-weight: 600;
+}
+.la-help {
+  margin-top: 20px !important;
+}
+
+/* ---------- Navigácia s 5 položkami (od nominácie pribudne Learning Agreement) ---------- */
+.desktop-nav a {
+  white-space: nowrap;
+}
+/* spodná lišta na mobile: 5 položiek – menšie písmo, aby sa zmestili celé názvy */
+.tabs-many .k-tabbar-link,
+.tabs-many a {
+  min-width: 0;
+  padding-inline: 2px;
+}
+.tabs-many .k-tabbar-label,
+.tabs-many [class*="label"] {
+  font-size: 11px !important;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+/* Stav Learning Agreementu: tlačidlá vpravo pod kartou koordinátora */
+.la-status-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 4px;
+}
+.la-status-actions .primary-button {
+  width: 100% !important;
+}
+/* 5 položiek v spodnej lište: menší vnútorný okraj, aby sa „Destinácie“ zmestili celé */
+.tabs-many a.k-link {
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+}
+.tabs-many a.k-link .text-xs {
+  font-size: 11.5px !important;
+}
+/* PS3: predmet sa neotvoril */
+.la-closed {
+  display: block;
+  margin-bottom: 8px;
+}
+.la-closed b {
+  display: block;
+  font-weight: 650;
+  text-decoration: line-through;
+  color: #6b5d52;
+}
+.la-closed small {
+  display: block;
+  margin-top: 2px;
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 600;
+}
+.la-select-error {
+  border-color: #c62828;
+}
+.call-cta.alert {
+  border-color: #c62828 !important;
+  box-shadow: inset 0 0 0 1px #c62828;
+}
+.call-cta.alert h2 {
+  color: #b3261e;
+}
+.icon-tile.red {
+  background: #fde8e6;
+  color: #b3261e;
+}
+.la-change-line {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f3ebe2;
+}
+.la-status-actions .k-button:not(.primary-button) {
+  width: 100%;
+}
+/* šípky slideshow presne na stred (rovnako vysoko ako guličky) */
+.slide-controls > button {
+  display: inline-grid;
+  place-items: center;
+}
+.slide-controls > button svg {
+  display: block;
+}
+.hero-subtitle .la-change-line {
+  display: block !important;
+  flex-basis: 100%;
+  width: 100%;
+}
+.hero-subtitle:has(.la-change-line) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.tabs-many a.k-link {
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.tabs-many a.k-link .text-xs {
+  font-size: 11px !important;
+  letter-spacing: -0.02em;
+}

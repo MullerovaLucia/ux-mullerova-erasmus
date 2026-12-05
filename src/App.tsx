@@ -17,6 +17,8 @@ import { StatusPage } from "./pages/StatusPage";
 import { DestinationsPage } from "./pages/DestinationsPage";
 import { FaqPage } from "./pages/FaqPage";
 import { GuidePage } from "./pages/GuidePage";
+import { LearningAgreementPage } from "./pages/LearningAgreementPage";
+import { LearningAgreementStatusPage } from "./pages/LearningAgreementStatusPage";
 
 function AppRoutes() {
   return (
@@ -38,6 +40,9 @@ function AppRoutes() {
         <Route path="/prihlaska/prilohy" element={<AttachmentsPage />} />
         <Route path="/prihlaska/zhrnutie" element={<SummaryPage />} />
         <Route path="/prihlaska/stav" element={<StatusPage />} />
+        <Route path="/learning-agreement" element={<LearningAgreementPage />} />
+        <Route path="/learning-agreement/stav" element={<LearningAgreementStatusPage />} />
+        <Route path="/learning-agreement/zmena" element={<LearningAgreementPage change />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

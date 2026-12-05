@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState } from "react";
 
 import type { PartnerSchool } from "../data/partners";
+import type { LaCourse } from "../data/learningAgreement";
 
 export type School = PartnerSchool;
 // url = dočasná adresa súboru v prehliadači (na náhľad), type = typ súboru (napr. application/pdf).
@@ -67,6 +68,16 @@ export type ApplicationData = {
   activities: string;
 };
 
+// Learning Agreement: ku každému predmetu FEI (id) vybraná náhrada a dátum odoslania (null = neodoslaný).
+// change = počas mobility odoslaná zmena predmetov (kedy a čo sa zmenilo), čaká na schválenie.
+// closed = id predmetu FEI, ktorého náhrada sa na partnerskej škole neotvorila (problémový scenár PS3).
+export type LearningAgreement = {
+  picks: Record<string, LaCourse>;
+  submittedAt: string | null;
+  change?: { at: string; items: string[] };
+  closed?: string;
+};
+
 type AppState = {
   loggedIn: boolean;
   setLoggedIn: (value: boolean) => void;
@@ -98,6 +109,8 @@ type AppState = {
   // Testovací režim: simulovaný čas (0 = dnes, prihlasovanie otvorené … 5 = po mobilite).
   simStage: number;
   setSimStage: (value: number) => void;
+  learningAgreement: LearningAgreement;
+  setLearningAgreement: React.Dispatch<React.SetStateAction<LearningAgreement>>;
 };
 
 const StateContext = createContext<AppState | null>(null);
@@ -130,6 +143,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState(emailFrom(DEFAULT_NAME));
   const [preparedDocs, setPreparedDocs] = useState<string[]>([]);
   const [simStage, setSimStage] = useState(0);
+  const [learningAgreement, setLearningAgreement] = useState<LearningAgreement>({ picks: {}, submittedAt: null });
   const togglePreparedDoc = (id: string) =>
     setPreparedDocs((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
   const value = useMemo(
@@ -162,6 +176,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       togglePreparedDoc,
       simStage,
       setSimStage,
+      learningAgreement,
+      setLearningAgreement,
     }),
     [
       loggedIn,
@@ -178,6 +194,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       email,
       preparedDocs,
       simStage,
+      learningAgreement,
     ],
   );
   return <StateContext.Provider value={value}>{children}</StateContext.Provider>;

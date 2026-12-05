@@ -111,14 +111,6 @@ export function StatusPage() {
               </li>
             ))}
           </ol>
-          <div className="status-actions">
-            <PrimaryButton onClick={() => nav("/prehlad")}>{t("Späť na prehľad", "Back to overview")}</PrimaryButton>
-            <TextButton onClick={busy ? undefined : download}>
-              {busy
-                ? t("Pripravujem PDF…", "Preparing PDF…")
-                : t("Stiahnuť prihlášku aj s prílohami (PDF)", "Download application with attachments (PDF)")}
-            </TextButton>
-          </div>
         </div>
 
         <aside className="status-aside">
@@ -140,6 +132,14 @@ export function StatusPage() {
               {t("Časté otázky", "FAQ")} ›
             </a>
           </Card>
+          <div className="status-actions la-status-actions">
+            <PrimaryButton onClick={() => nav("/prehlad")}>{t("Späť na prehľad", "Back to overview")}</PrimaryButton>
+            <TextButton onClick={busy ? undefined : download}>
+              {busy
+                ? t("Pripravujem PDF…", "Preparing PDF…")
+                : t("Stiahnuť prihlášku aj s prílohami (PDF)", "Download application with attachments (PDF)")}
+            </TextButton>
+          </div>
         </aside>
       </div>
     </>

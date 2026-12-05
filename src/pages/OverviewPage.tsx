@@ -83,11 +83,22 @@ const phaseNeeds = [
   ],
 ];
 
+// Figma K1.3: Ako prebieha Learning Agreement (zobrazí sa vo fáze Pred mobilitou): [názov SK, popis SK, názov EN, popis EN].
+const laSteps = [
+  ["Vyber predmety", "Vyberieš predmety partnerskej školy a predmety FEI, ktoré sa ti uznajú.", "Choose courses", "Choose partner school courses and the FEI courses they replace."],
+  ["Schválenie na FEI", "Skontroluje ho fakultný koordinátor po konzultácii s prodekanom.", "Approval at FEI", "The faculty coordinator checks it after consulting the vice-dean."],
+  ["Podpis partnerskej školy", "Partnerská škola Learning Agreement schváli a podpíše.", "Partner school signature", "The partner school approves and signs the Learning Agreement."],
+];
+
 export function OverviewPage() {
   const nav = useNavigate();
   // Bez prihlásenia nevieme, kto je používateľ – zobrazí sa všeobecná verzia bez mena a bez aktuálneho kroku.
   const appState = useAppState();
-  const { loggedIn, userName, simStage, submitted, schools } = appState;
+  const { loggedIn, userName, simStage, submitted, schools, learningAgreement } = appState;
+  const laSent = !!learningAgreement.submittedAt;
+  // PS3: náhrada sa neotvorila a zmena ešte nebola odoslaná
+  const laClosedPending = !!learningAgreement.closed && !learningAgreement.change;
+  const closedName = learningAgreement.closed ? learningAgreement.picks[learningAgreement.closed]?.name : "";
   // Simulovaný čas (Testovací režim): ktorá fáza (0–3) a ktorý krok fázy 1 (0–2) je aktuálny.
   // Po odoslaní prihlášky je študent aspoň v kroku 1b (Výberové konanie), aj keď simulovaný čas nikto neposunul.
   const stage = submitted ? Math.max(simStage, 1) : simStage;
@@ -97,7 +108,9 @@ export function OverviewPage() {
     ["Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.", "You have no mobility yet. Let’s start with the application."],
     ["Prihlášku si odoslala. Fakulta ju teraz posudzuje.", "You have submitted your application. The faculty is assessing it."],
     ["Fakulta ťa vybrala. Teraz ťa nominuje na partnerskú univerzitu.", "The faculty has selected you and is nominating you to the partner university."],
-    ["Si nominovaná. Priprav sa na odchod.", "You are nominated. Get ready to leave."],
+    laSent
+      ? ["Si nominovaná. Learning Agreement čaká na schválenie.", "You are nominated. Your Learning Agreement is waiting for approval."]
+      : ["Si nominovaná. Teraz si dohodni predmety v Learning Agreement.", "You are nominated. Now agree on your courses in the Learning Agreement."],
     ["Si na mobilite. Užívaj si ju!", "You are on your mobility. Enjoy it!"],
     ["Mobilita skončila. Ešte odovzdaj potvrdenia.", "Your mobility is over. Hand in the confirmations."],
   ][stage];
@@ -141,7 +154,106 @@ export function OverviewPage() {
       </section>
 
       {/* Po odoslaní prihlášky už nevoláme „prihlás sa“, ale ukážeme stav prihlášky. */}
-      {submitted ? (
+      {submitted && stage === 3 ? (
+        // Fáza Pred mobilitou: ďalší krok je Learning Agreement (Figma K1.3 a K1.5).
+        <Card outline className="call-cta" contentWrap={false}>
+          <div>
+            <span className={`icon-tile ${laSent ? "green" : "primary"}`} aria-hidden="true">
+              <Icon name={laSent ? "check" : "doc"} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("Pred mobilitou", "Before mobility")}</p>
+              <h2>
+                {laSent
+                  ? t("Learning Agreement je odoslaný", "Learning Agreement is sent")
+                  : t("Si nominovaná na mobilitu", "You are nominated for mobility")}
+              </h2>
+              <p>
+                {laSent
+                  ? t("Čaká na schválenie na FEI. Výsledok ti príde aj e-mailom.", "Waiting for approval at FEI. You will also get the result by e-mail.")
+                  : t("Ďalší krok: dohodni si predmety v Learning Agreement.", "Next step: agree on your courses in the Learning Agreement.")}
+              </p>
+            </div>
+          </div>
+          <PrimaryButton onClick={() => nav(laSent ? "/learning-agreement/stav" : "/learning-agreement")}>
+            {laSent ? t("Pozrieť stav schvaľovania", "View approval status") : t("Vyplniť Learning Agreement", "Fill in Learning Agreement")}
+          </PrimaryButton>
+        </Card>
+      ) : submitted && stage === 4 && (learningAgreement.closed || learningAgreement.change) ? (
+        // PS3 (Figma K1.4 a K1.6): predmet sa neotvoril → treba zmeniť Learning Agreement; potom čaká zmena na súhlas.
+        <Card outline className={`call-cta ${laClosedPending ? "alert" : ""}`} contentWrap={false}>
+          <div>
+            <span className={`icon-tile ${laClosedPending ? "red" : "green"}`} aria-hidden="true">
+              <Icon name={laClosedPending ? "info" : "check"} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("Počas mobility", "During mobility")}</p>
+              <h2>
+                {laClosedPending
+                  ? t("Jeden predmet sa neotvára", "One course is not running")
+                  : t("Zmena Learning Agreementu je odoslaná", "Learning Agreement change sent")}
+              </h2>
+              <p>
+                {laClosedPending
+                  ? t(
+                      `${closedName} sa tento semester na partnerskej škole neotvára. Vyber náhradu v Learning Agreement.`,
+                      `${closedName} is not running at the partner school this semester. Choose a replacement in the Learning Agreement.`,
+                    )
+                  : t("Čaká na súhlas TUKE, potom ju potvrdí partnerská škola.", "Waiting for TUKE approval, then the partner school confirms it.")}
+              </p>
+            </div>
+          </div>
+          <PrimaryButton onClick={() => nav(laClosedPending ? "/learning-agreement/zmena" : "/learning-agreement/stav")}>
+            {laClosedPending ? t("Upraviť Learning Agreement", "Edit Learning Agreement") : t("Pozrieť stav zmeny", "View change status")}
+          </PrimaryButton>
+        </Card>
+      ) : submitted && stage >= 4 ? (
+        // Počas mobility a po nej: karta podľa fázy (nie „Si nominovaná“).
+        <Card outline className="call-cta" contentWrap={false}>
+          <div>
+            <span className={`icon-tile ${stage === 4 ? "primary" : "green"}`} aria-hidden="true">
+              <Icon name={stage === 4 ? "plane" : "check"} />
+            </span>
+            <div>
+              <p className="eyebrow">{stage === 4 ? t("Počas mobility", "During mobility") : t("Po mobilite", "After mobility")}</p>
+              <h2>
+                {stage === 4
+                  ? t(`Si na mobilite – ${schools[0]?.name ?? ""}`, `You are on mobility – ${schools[0]?.name ?? ""}`)
+                  : t("Mobilita skončila", "Your mobility has ended")}
+              </h2>
+              <p>
+                {stage === 4
+                  ? t(
+                      "Po príchode si daj potvrdiť príchod. Ak sa zmenia predmety, uprav Learning Agreement.",
+                      "After arriving, get your arrival confirmed. If your courses change, update the Learning Agreement.",
+                    )
+                  : t(
+                      "Odovzdaj potvrdenie o dĺžke pobytu a výpis známok a požiadaj o uznanie predmetov.",
+                      "Hand in the confirmation of your stay and the transcript of records and request course recognition.",
+                    )}
+              </p>
+            </div>
+          </div>
+          {/* Počas mobility je hlavné tlačidlo Learning Agreement (zmeny predmetov), po mobilite Postup (čo odovzdať). */}
+          <div className="cta-actions">
+            {stage === 4 ? (
+              <>
+                <PrimaryButton onClick={() => nav(learningAgreement.submittedAt ? "/learning-agreement/stav" : "/learning-agreement")}>
+                  {t("Môj Learning Agreement", "My Learning Agreement")}
+                </PrimaryButton>
+                <TextButton onClick={() => nav("/postup")}>{t("Postup krok za krokom", "Step-by-step guide")}</TextButton>
+              </>
+            ) : (
+              <>
+                <PrimaryButton onClick={() => nav("/postup")}>{t("Postup krok za krokom", "Step-by-step guide")}</PrimaryButton>
+                <TextButton onClick={() => nav(learningAgreement.submittedAt ? "/learning-agreement/stav" : "/learning-agreement")}>
+                  {t("Môj Learning Agreement", "My Learning Agreement")}
+                </TextButton>
+              </>
+            )}
+          </div>
+        </Card>
+      ) : submitted ? (
         <Card outline className="call-cta" contentWrap={false}>
           <div>
             <span className="icon-tile green" aria-hidden="true">
@@ -202,6 +314,62 @@ export function OverviewPage() {
           </div>
           <PrimaryButton onClick={() => nav("/vyzvy")}>{t("Vybrať výzvu a prihlásiť sa", "Choose a call and apply")}</PrimaryButton>
         </Card>
+      )}
+
+      {loggedIn && submitted && stage === 3 && (
+        <>
+          <BlockTitle large>{t("Ako prebieha Learning Agreement", "How the Learning Agreement works")}</BlockTitle>
+          <div className="step-cards la-steps">
+            {laSteps.map((s, i) => {
+              const current = i === (laSent ? 1 : 0);
+              const done = laSent && i === 0;
+              return (
+                <Card key={s[0]} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
+                  <div className="step-card-head">
+                    <span className={`step-number big ${done ? "done" : ""}`}>
+                      {done ? <Icon name="check" size={20} /> : i + 1}
+                    </span>
+                    {done && <span className="sr-only">{t("Hotové", "Done")}</span>}
+                  </div>
+                  <h3>
+                    {t(s[0], s[2])}
+                    {current && <span className="sr-only"> ({t("aktuálny krok", "current step")})</span>}
+                  </h3>
+                  <p>{t(s[1], s[3])}</p>
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {loggedIn && submitted && stage === 4 && (learningAgreement.closed || learningAgreement.change) && (
+        <>
+          <BlockTitle large>{t("Ako prebieha zmena Learning Agreementu", "How a Learning Agreement change works")}</BlockTitle>
+          <div className="step-cards la-steps">
+            {[
+              ["Vyber náhradu", "Zmenu zapíšeš do časti During mobility v Learning Agreement.", "Choose a replacement", "You record the change in the During mobility part of the Learning Agreement."],
+              ["Súhlas TUKE", "Zmenu odsúhlasí zástupca koordinátora Erasmus+ na TUKE.", "TUKE approval", "A deputy of the Erasmus+ coordinator at TUKE approves the change."],
+              ["Potvrdenie partnerskej školy", `Potom ju potvrdí ${schools[0]?.name ?? "partnerská škola"}.`, "Partner school confirmation", `Then ${schools[0]?.name ?? "the partner school"} confirms it.`],
+            ].map((s, i) => {
+              const current = i === (learningAgreement.change ? 1 : 0);
+              const done = !!learningAgreement.change && i === 0;
+              return (
+                <Card key={s[0]} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
+                  <div className="step-card-head">
+                    <span className={`step-number big ${done ? "done" : ""}`}>{done ? <Icon name="check" size={20} /> : i + 1}</span>
+                    {done && <span className="sr-only">{t("Hotové", "Done")}</span>}
+                  </div>
+                  <h3>
+                    {t(s[0], s[2])}
+                    {current && <span className="sr-only"> ({t("aktuálny krok", "current step")})</span>}
+                  </h3>
+                  <p>{t(s[1], s[3])}</p>
+                </Card>
+              );
+            })}
+          </div>
+        </>
       )}
 
       <BlockTitle large>{t("Fáza 1: Prihláška a výber", "Phase 1: Application and selection")}</BlockTitle>
@@ -302,7 +470,11 @@ export function OverviewPage() {
           return (
             <Card key={titleSk} className={`step-card ${current ? "current" : ""}`} contentWrap={false}>
               <div className="step-card-head">
-                <span className="step-number big">{i + 2}</span>
+                {/* Fáza, ktorá už prebehla, má olivovú fajku (ako hotové kroky Fázy 1). */}
+                <span className={`step-number big ${loggedIn && activePhase > i + 1 ? "done" : ""}`}>
+                  {loggedIn && activePhase > i + 1 ? <Icon name="check" size={20} /> : i + 2}
+                </span>
+                {loggedIn && activePhase > i + 1 && <span className="sr-only">{t("Hotové", "Done")}</span>}
               </div>
               <h3>
                 {t(titleSk, titleEn)}

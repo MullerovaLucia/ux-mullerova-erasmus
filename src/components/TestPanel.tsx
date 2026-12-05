@@ -5,6 +5,7 @@ import { Modal } from "./Modal";
 import { ButtonListItem } from "./ButtonListItem";
 import { useAppState } from "../state/AppState";
 import { partnerSchools } from "../data/mockData";
+import { feiCourses } from "../data/learningAgreement";
 import { useLang } from "../state/Language";
 
 // Simulované časové body (Testovací režim): [SK, EN].
@@ -12,7 +13,8 @@ const stages = [
   ["Dnes – prihlasovanie otvorené", "Today – applications open"],
   ["Marec 2027 – výberové konanie", "March 2027 – selection"],
   ["Apríl 2027 – nominácia", "April 2027 – nomination"],
-  ["Máj 2027 – pred mobilitou", "May 2027 – before mobility"],
+  ["Máj 2027 – pred mobilitou (pred LA)", "May 2027 – before mobility (before LA)"],
+  ["Jún 2027 – pred mobilitou (po odoslaní LA)", "June 2027 – before mobility (LA sent)"],
   ["Október 2027 – počas mobility", "October 2027 – during mobility"],
   ["Február 2028 – po mobilite", "February 2028 – after mobility"],
 ];
@@ -58,12 +60,29 @@ export function TestPanel() {
                 media={
                   <Radio component="span"
                     name="sim-stage"
-                    checked={s.simStage === i}
+                    checked={
+                      // položky 3 a 4 sú obe „pred mobilitou“ (simStage 3), líšia sa stavom Learning Agreementu
+                      i <= 2
+                        ? s.simStage === i
+                        : i === 3
+                          ? s.simStage === 3 && !s.learningAgreement.submittedAt
+                          : i === 4
+                            ? s.simStage === 3 && !!s.learningAgreement.submittedAt
+                            : s.simStage === i - 1
+                    }
                     onChange={() => {
-                      s.setSimStage(i);
+                      const stage = i <= 3 ? i : i - 1;
+                      s.setSimStage(stage);
+                      if (i === 3) s.setLearningAgreement({ picks: {}, submittedAt: null });
+                      // „po LA“ (a neskôr): ukážkový odoslaný Learning Agreement s prvým predmetom z ponuky
+                      if (i >= 4 && !s.learningAgreement.submittedAt)
+                        s.setLearningAgreement({
+                          picks: Object.fromEntries(feiCourses.map((c) => [c.id, c.offers[0]])),
+                          submittedAt: new Date().toISOString(),
+                        });
                       // Neskorší čas ako „Dnes“ = prihláška už musela byť odoslaná. Ak ju študent nevyplnil,
                       // doplníme ukážkovú, aby sa dal ukázať celý priebeh (stav, PDF, nominácia).
-                      if (i >= 1 && !s.submitted) {
+                      if (stage >= 1 && !s.submitted) {
                         if (s.schools.length < 3)
                           s.setSchools(partnerSchools.filter((x) => x.levels.includes("Bc.")).slice(0, 3));
                         if (!s.dataComplete) {
@@ -104,6 +123,21 @@ export function TestPanel() {
               }}
             />
             <ButtonListItem
+              title={t("PP02 – Learning Agreement", "PP02 – Learning Agreement")}
+              onClick={() => {
+                s.setLoggedIn(true);
+                // Learning Agreement sa robí po nominácii: posunieme čas na „Máj 2027 – pred mobilitou“
+                // a doplníme ukážkovú odoslanú prihlášku (ako pri výbere času vyššie).
+                if (s.schools.length < 3) s.setSchools(partnerSchools.filter((x) => x.levels.includes("Bc.")).slice(0, 3));
+                s.setDataComplete(true);
+                s.setApplicationStarted(true);
+                s.setSubmitted(true);
+                s.setSimStage(3);
+                s.setLearningAgreement({ picks: {}, submittedAt: null });
+                go("/prehlad");
+              }}
+            />
+            <ButtonListItem
               title={t("PS1 – Neplatný súbor v prílohách", "PS1 – Invalid attachment file")}
               onClick={() => {
                 s.setLoggedIn(true);
@@ -114,6 +148,24 @@ export function TestPanel() {
             <ButtonListItem
               title={t("PS2 – Žiadna otvorená výzva", "PS2 – No open call")}
               onClick={() => go("/vyzvy/bez-otvorenej")}
+            />
+            <ButtonListItem
+              title={t("PS3 – Predmet sa neotvoril (zmena LA)", "PS3 – Course not running (LA change)")}
+              onClick={() => {
+                s.setLoggedIn(true);
+                // Počas mobility: odoslaný a schválený Learning Agreement, ale náhrada za Databázové systémy sa neotvorila.
+                if (s.schools.length < 3) s.setSchools(partnerSchools.filter((x) => x.levels.includes("Bc.")).slice(0, 3));
+                s.setDataComplete(true);
+                s.setApplicationStarted(true);
+                s.setSubmitted(true);
+                s.setSimStage(4);
+                s.setLearningAgreement({
+                  picks: Object.fromEntries(feiCourses.map((c) => [c.id, c.offers[0]])),
+                  submittedAt: new Date().toISOString(),
+                  closed: "db",
+                });
+                go("/prehlad");
+              }}
             />
             <ButtonListItem
               title={t("Otvorená výzva (bežný stav)", "Open call (normal state)")}
