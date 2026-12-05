@@ -60,15 +60,11 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
   return (
     <>
       <PageHero
-        title={
-          anonymous || emptyScenario
-            ? t("Výzvy na študijný pobyt", "Study stay calls")
-            : t("Výzvy", "Calls")
-        }
+        title={t("Výzvy", "Calls")}
         subtitle={
           anonymous || emptyScenario
             ? undefined
-            : t("Semestrálny alebo ročný pobyt na partnerskej univerzite.", "A semester or year-long stay at a partner university.")
+            : t("Študijné pobyty a krátkodobé BIP na partnerských univerzitách.", "Study stays and short-term BIPs at partner universities.")
         }
       />
       <div className="page content enter calls-page">
@@ -178,9 +174,9 @@ export function CallsPage({ emptyScenario = false }: { emptyScenario?: boolean }
                 titleWrapClassName: "call-title-wrap",
                 chevron: false,
                 media: (
-                  // Ikona študijného pobytu (čiapka); zatvorené výzvy sú sivé.
+                  // Ikona podľa typu: študijný pobyt = čiapka, BIP = lietadlo; zatvorené výzvy sú sivé.
                   <span className={`icon-tile ${open ? "soft" : "gray"}`} aria-hidden="true">
-                    <Icon name="cap" />
+                    <Icon name={call.type === "BIP" ? "plane" : "cap"} />
                   </span>
                 ),
               };

@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Button, List, ListInput, Tabbar, TabbarLink } from "konsta/react";
 import { ButtonListItem } from "./ButtonListItem";
 import { SecondaryButton, TextButton } from "./SecondaryButton";
+import { PrimaryButton } from "./PrimaryButton";
 import { Icon } from "./Icon";
 import { initial, useAppState } from "../state/AppState";
 import { useLang } from "../state/Language";
@@ -248,23 +249,25 @@ export function Layout() {
                       onChange={(event) => setDraftEmail(event.target.value)}
                     />
                   </List>
-                  <div>
+                  {/* Rovnaké tlačidlá ako v oknách (Zrušiť vľavo, Uložiť vpravo), cez celú šírku. */}
+                  <div className="modal-actions email-actions">
                     <SecondaryButton
-                      onClick={() => {
-                        setEmail(draftEmail);
-                        setEditingEmail(false);
-                      }}
-                    >
-                      {t("Uložiť", "Save")}
-                    </SecondaryButton>
-                    <TextButton
                       onClick={() => {
                         setDraftEmail(email);
                         setEditingEmail(false);
                       }}
                     >
                       {t("Zrušiť", "Cancel")}
-                    </TextButton>
+                    </SecondaryButton>
+                    <PrimaryButton
+                      disabled={!/^\S+@\S+\.\S+$/.test(draftEmail)}
+                      onClick={() => {
+                        setEmail(draftEmail.trim());
+                        setEditingEmail(false);
+                      }}
+                    >
+                      {t("Uložiť", "Save")}
+                    </PrimaryButton>
                   </div>
                 </div>
               ) : (

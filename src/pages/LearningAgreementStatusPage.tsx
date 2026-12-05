@@ -39,7 +39,8 @@ export function LearningAgreementStatusPage() {
     ? new Intl.DateTimeFormat(t("sk-SK", "en-GB"), { day: "numeric", month: "long", year: "numeric" }).format(new Date(la.change.at))
     : "";
   const changeSteps = [
-    { state: "done", title: t("Zmena odoslaná", "Change sent"), text: changeDate },
+    // aká zmena to bola (napr. „Databases → Information Systems“) a kedy bola odoslaná
+    { state: "done", title: t("Zmena odoslaná", "Change sent"), text: `${la.change?.items.join(", ") ?? ""} · ${changeDate}` },
     {
       state: "current",
       title: t("Súhlas TUKE", "TUKE approval"),
@@ -84,16 +85,7 @@ export function LearningAgreementStatusPage() {
               ? t("Learning Agreement schválený", "Learning Agreement approved")
               : t("Learning Agreement odoslaný", "Learning Agreement sent")
         }
-        subtitle={
-          <>
-            {school} – {t("zimný semester 2027/28", "winter semester 2027/28")}
-            {pendingChange && la.change && (
-              <span className="la-change-line">
-                {t("Zmena", "Change")}: {la.change.items.join(", ")}
-              </span>
-            )}
-          </>
-        }
+        subtitle={`${school} – ${t("zimný semester 2027/28", "winter semester 2027/28")}`}
       />
       <div className="page content status-layout">
         <div className="status-main">

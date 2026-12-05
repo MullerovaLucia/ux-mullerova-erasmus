@@ -14,6 +14,7 @@ export const partnerCountries = Object.keys(partnerCountryEn)
 export const SCHOOL_COUNT = partnerSchools.length;
 export const COUNTRY_COUNT = partnerCountries.length;
 
+// BIP (krátkodobé kombinované pobyty) sú len zatvorené – pre pestrosť zoznamu, prihláška sa robí len na študijný pobyt.
 // Testovacie dáta prototypu. Texty sú v dvoch jazykoch: hlavné polia po slovensky, `en` po anglicky.
 // Hodnoty type/status sa používajú aj na filtrovanie, preto ostávajú slovenské a prekladajú sa len pri zobrazení.
 export const calls = [
@@ -31,6 +32,18 @@ export const calls = [
     },
   },
   {
+    id: 2,
+    title: "BIP Janov, Taliansko – Ethical Robotics 2027",
+    type: "BIP",
+    status: "Zatvorené",
+    deadline: "13. 11. 2026",
+    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
+    en: {
+      title: "BIP Genoa, Italy – Ethical Robotics 2027",
+      description: "Short-term stay: 5 days at a partner university plus an online part.",
+    },
+  },
+  {
     id: 3,
     title: "Erasmus+ študijný pobyt 2026/27",
     type: "Študijný pobyt",
@@ -40,6 +53,30 @@ export const calls = [
     en: {
       title: "Erasmus+ study stay 2026/27",
       description: "A semester or year-long study stay at a partner university abroad.",
+    },
+  },
+  {
+    id: 4,
+    title: "BIP Janov, Taliansko – Ethical Robotics",
+    type: "BIP",
+    status: "Zatvorené",
+    deadline: "9. 3. 2026",
+    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
+    en: {
+      title: "BIP Genoa, Italy – Ethical Robotics",
+      description: "Short-term stay: 5 days at a partner university plus an online part.",
+    },
+  },
+  {
+    id: 5,
+    title: "BIP Sevilla, Španielsko – Accessible Tourism",
+    type: "BIP",
+    status: "Zatvorené",
+    deadline: "9. 3. 2026",
+    description: "Krátkodobý pobyt: 5 dní na partnerskej univerzite a online časť.",
+    en: {
+      title: "BIP Seville, Spain – Accessible Tourism",
+      description: "Short-term stay: 5 days at a partner university plus an online part.",
     },
   },
   {
@@ -60,6 +97,7 @@ export const calls = [
 export const filterLabels: Record<string, string> = {
   "Všetky": "All",
   "Študijný pobyt": "Study stay",
+  BIP: "BIP",
   "Otvorené": "Open",
   "Zatvorené": "Closed",
 };

@@ -106,11 +106,11 @@ export function OverviewPage() {
   const activeStep = stage <= 2 ? stage : -1;
   const stageText = [
     ["Zatiaľ nemáš žiadnu mobilitu. Začnime prihláškou.", "You have no mobility yet. Let’s start with the application."],
-    ["Prihlášku si odoslala. Fakulta ju teraz posudzuje.", "You have submitted your application. The faculty is assessing it."],
+    ["Prihlášku si odoslal/a. Fakulta ju teraz posudzuje.", "You have submitted your application. The faculty is assessing it."],
     ["Fakulta ťa vybrala. Teraz ťa nominuje na partnerskú univerzitu.", "The faculty has selected you and is nominating you to the partner university."],
     laSent
-      ? ["Si nominovaná. Learning Agreement čaká na schválenie.", "You are nominated. Your Learning Agreement is waiting for approval."]
-      : ["Si nominovaná. Teraz si dohodni predmety v Learning Agreement.", "You are nominated. Now agree on your courses in the Learning Agreement."],
+      ? ["Si nominovaný/á. Learning Agreement čaká na schválenie.", "You are nominated. Your Learning Agreement is waiting for approval."]
+      : ["Si nominovaný/á. Teraz si dohodni predmety v Learning Agreement.", "You are nominated. Now agree on your courses in the Learning Agreement."],
     ["Si na mobilite. Užívaj si ju!", "You are on your mobility. Enjoy it!"],
     ["Mobilita skončila. Ešte odovzdaj potvrdenia.", "Your mobility is over. Hand in the confirmations."],
   ][stage];
@@ -166,7 +166,7 @@ export function OverviewPage() {
               <h2>
                 {laSent
                   ? t("Learning Agreement je odoslaný", "Learning Agreement is sent")
-                  : t("Si nominovaná na mobilitu", "You are nominated for mobility")}
+                  : t("Si nominovaný/á na mobilitu", "You are nominated for mobility")}
               </h2>
               <p>
                 {laSent
@@ -208,7 +208,7 @@ export function OverviewPage() {
           </PrimaryButton>
         </Card>
       ) : submitted && stage >= 4 ? (
-        // Počas mobility a po nej: karta podľa fázy (nie „Si nominovaná“).
+        // Počas mobility a po nej: karta podľa fázy (nie „Si nominovaný/á“).
         <Card outline className="call-cta" contentWrap={false}>
           <div>
             <span className={`icon-tile ${stage === 4 ? "primary" : "green"}`} aria-hidden="true">
@@ -267,7 +267,7 @@ export function OverviewPage() {
                   ? t("Prihláška je odoslaná", "Your application is submitted")
                   : stage === 2
                     ? t("Gratulujeme, fakulta ťa vybrala!", "Congratulations, the faculty has selected you!")
-                    : t("Si nominovaná", "You are nominated")}
+                    : t("Si nominovaný/á", "You are nominated")}
               </h2>
               <p>
                 {stage <= 1

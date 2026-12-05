@@ -4508,3 +4508,90 @@ footer.site-footer a:hover {
   font-size: 11px !important;
   letter-spacing: -0.02em;
 }
+/* Úprava e-mailu v profile: pole cez celú šírku, tlačidlá ako v oknách */
+.email-editor .k-list {
+  margin: 4px 0 12px !important;
+}
+.email-editor .k-list ul {
+  margin: 0 !important;
+}
+.email-editor input {
+  min-width: 0;
+  width: 100%;
+  font-size: 15px;
+}
+.email-editor > .email-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.email-actions .k-button,
+.email-actions .primary-button {
+  width: 100% !important;
+  min-height: 44px !important;
+  font-size: 15px !important;
+}
+/* Profil: širšie okno, aby sa celá školská adresa zmestila do poľa */
+.profile-popover {
+  width: min(400px, calc(100vw - 28px));
+}
+.email-editor .k-list-item-inner,
+.email-editor .k-list-item-content {
+  padding-right: 10px !important;
+}
+.email-editor input {
+  font-size: 14px !important;
+  text-overflow: ellipsis;
+}
+/* Zoznam s poľom nesmie byť flex (pravidlo .email-editor > div), inak sa pole zúži */
+.email-editor > .k-list,
+.email-editor > div:not(.email-actions) {
+  display: block !important;
+}
+.email-editor .k-list-item-input,
+.email-editor .k-list-item-inner > *,
+.email-editor .k-list-item-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+/* ---------- Mobil – prihlásenie: SK | EN hore v hnedej časti (biele), bez nadpisu a textu, väčšie tlačidlo ---------- */
+@media (max-width: 600px) {
+  .login-screen {
+    position: relative;
+  }
+  .login-panel {
+    position: static !important;
+  }
+  .login-language {
+    position: absolute !important;
+    top: 14px !important;
+    right: 18px !important;
+    z-index: 2;
+  }
+  .login-language button {
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+  .login-language button[aria-pressed="true"] {
+    color: #fff !important;
+  }
+  .login-language > span {
+    color: #fff;
+  }
+  .login-form > h2,
+  .login-form > p:not(.eyebrow) {
+    display: none !important;
+  }
+  .login-form .login-main {
+    width: 100% !important;
+    min-height: 64px !important;
+    font-size: 19px !important;
+    justify-content: center;
+  }
+  .login-form .login-main .tuke-logo {
+    width: 28px;
+    height: 28px;
+  }
+}
