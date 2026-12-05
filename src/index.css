@@ -4111,3 +4111,18 @@ footer.site-footer a:hover {
     display: none;
   }
 }
+/* Mobil: bez nadpisu „Tvoj Erasmus začína tu.“ a podnadpisu – v hnedej časti len logo a karta výzvy dole. */
+@media (max-width: 600px) {
+  .login-promo h1,
+  .login-promo > div > p {
+    display: none !important;
+  }
+  .login-promo > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .login-promo .open-call {
+    margin-top: auto !important;
+  }
+}
