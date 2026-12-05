@@ -145,13 +145,13 @@ export function DataPage() {
                 label
                 title={t("Sebahodnotenie", "Self-assessment")}
                 media={
-                  <Radio name="language" checked={proof === "self"} onChange={() => setProof("self")} />
+                  <Radio component="span" name="language" checked={proof === "self"} onChange={() => setProof("self")} />
                 }
               />
               <ListItem
                 label
                 title={t("Mám jazykový certifikát", "I have a language certificate")}
-                media={<Radio name="language" checked={proof === "cert"} onChange={() => setProof("cert")} />}
+                media={<Radio component="span" name="language" checked={proof === "cert"} onChange={() => setProof("cert")} />}
               />
             </List>
             {/* Pri sebahodnotení odkaz na európsku tabuľku úrovní A1–C2 (Europass). */}

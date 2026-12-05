@@ -154,7 +154,7 @@ export function OverviewPage() {
                 {stage <= 1
                   ? t("Prihláška je odoslaná", "Your application is submitted")
                   : stage === 2
-                    ? t("Fakulta ťa vybrala", "The faculty has selected you")
+                    ? t("Gratulujeme, fakulta ťa vybrala!", "Congratulations, the faculty has selected you!")
                     : t("Si nominovaná", "You are nominated")}
               </h2>
               <p>

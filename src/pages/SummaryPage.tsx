@@ -107,7 +107,7 @@ export function SummaryPage() {
                 label
                 title={<b>{t("Potvrdzujem, že údaje sú pravdivé.", "I confirm that my details are true.")}</b>}
                 media={
-                  <Checkbox
+                  <Checkbox component="span"
                     checked={truth}
                     onChange={(e) => {
                       setTruth(e.target.checked);

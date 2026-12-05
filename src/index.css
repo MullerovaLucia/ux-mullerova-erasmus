@@ -780,10 +780,6 @@ button:disabled {
   padding: 8px 12px;
   border-radius: 999px;
 }
-.application-card.locked {
-  opacity: 0.55;
-  box-shadow: none;
-}
 .application-submit {
   grid-column: 1/-1;
   display: flex;
@@ -813,19 +809,12 @@ button:disabled {
   align-items: center;
   gap: 20px;
 }
-.inline-warning,
-.form-error,
-.info-card {
+.form-error,.info-card {
   padding: 12px 14px;
   border-radius: 12px;
   display: flex;
   gap: 9px;
   align-items: center;
-}
-.inline-warning {
-  background: #fff3cd;
-  color: #674d00;
-  margin: 12px 0;
 }
 /* Malá vlajka štátu (obrázok SVG) s jemným okrajom, aby bola vidieť aj biela vlajka. */
 .flag {
@@ -871,27 +860,14 @@ button:disabled {
   gap: 20px;
   align-items: start;
 }
-.summary-error {
-  grid-column: 1 / -1;
-}
 .summary-main,
 .summary-side,
 .status-aside {
   display: grid;
   gap: 16px;
 }
-.grant-card {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.grant-card h2,
 .submit-card h2 {
   margin: 0;
-}
-.grant-card p {
-  margin: 0;
-  color: var(--secondary);
 }
 .submit-card .primary-button {
   width: 100%;
@@ -903,20 +879,6 @@ button:disabled {
 }
 .invalid-check {
   border-color: var(--red);
-}
-.application-number {
-  font-size: 14px;
-  font-weight: 700;
-}
-.email-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #fff1bf;
-  color: #684600;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 14px;
 }
 .status-layout {
   display: grid;
@@ -959,16 +921,6 @@ button:disabled {
 }
 .sheet-head h2 {
   font-size: 24px;
-}
-.modal-icon {
-  width: 64px;
-  height: 64px;
-  margin: 4px auto 16px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: #f3ebe2;
-  color: var(--primary);
 }
 .preview-question {
   font-weight: 650;
@@ -1240,21 +1192,9 @@ button:disabled {
   background: #e5e5ea;
   color: var(--secondary);
 }
-.status-step.done .step-dot {
-  color: var(--green);
-  background: var(--green-soft);
-}
-.status-step.current .step-dot {
-  color: #fff;
-  background: var(--primary);
-}
 .summary-row h2 {
   font-size: 17px;
   margin: 0;
-}
-.application-card.locked {
-  opacity: 0.55;
-  box-shadow: none;
 }
 .attachment-row.upload-error {
   background: #ffebe9;
@@ -1746,11 +1686,6 @@ body:has(.app-sheet) .mobile-tabs {
     white-space: nowrap;
   }
 }
-.schools-note {
-  color: var(--secondary);
-  font-size: 14px;
-  margin: 4px 0 0;
-}
 /* ---------- Destinácie: 3 stĺpce – štáty | mapa | školy ---------- */
 .destinations {
   display: grid;
@@ -2235,14 +2170,6 @@ body:has(.app-sheet) .mobile-tabs {
 .step-card h3 {
   font-weight: 700;
 }
-/* Odškrtávací zoznam dokumentov na Prehľade. */
-.needs-check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  min-height: 32px;
-}
 .needs-list.bullets {
   padding-left: 20px;
   list-style: disc;
@@ -2332,10 +2259,6 @@ body:has(.app-sheet) .mobile-tabs {
 .needs-list.docs li > span {
   display: flex;
   flex-direction: column;
-}
-/* BIP poznámka hneď pod kartou s výzvou. */
-.call-cta + .bip-note {
-  margin-top: -4px;
 }
 /* Karta koordinátora. */
 .coordinator-card {
@@ -2489,20 +2412,6 @@ body:has(.app-sheet) .test-panel-button {
 .call-list li > * > [class*="hairline-b"] {
   padding-top: 28px;
   padding-bottom: 28px;
-}
-.call-list .call-meta {
-  margin-top: 8px;
-  margin-bottom: 6px;
-  gap: 10px;
-}
-.call-list .call-meta b {
-  font-weight: 600;
-}
-.call-list .call-meta em {
-  background: none;
-  color: var(--secondary);
-  padding: 0;
-  font-size: 13px;
 }
 .call-list [class*="text-[15px]"],
 .call-list [class*="k-list-item-text"] {
@@ -2741,21 +2650,6 @@ body:has(.app-sheet) .test-panel-button {
 /* Detail výzvy – „Kam môžeš ísť z FEI“: karta, poznámka, čipy a zjednotené odkazy. */
 .dest-chips-card {
   margin-top: 0 !important;
-}
-.dest-chips-intro {
-  margin: 0 0 8px;
-  color: var(--text);
-}
-.dest-chips-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f6f1eb;
-  color: #5e3b1f;
-  font-size: 14px;
 }
 .dest-chips-card .chips {
   display: flex;
@@ -3906,8 +3800,6 @@ footer.site-footer a:hover {
   gap: 6px;
 }
 
-
-
 /* ---------- Detail výzvy: vpravo údaje + tlačidlo v jednej karte ---------- */
 .detail-intro .ready {
   align-items: stretch !important;
@@ -3927,23 +3819,6 @@ footer.site-footer a:hover {
 .detail-intro .ready .call-facts > div:first-child {
   border-top: 0;
   padding-top: 0;
-}
-
-/* Detail výzvy: podrobnejší popis pod fotkou */
-.call-about {
-  margin: 10px 0 0;
-  padding-left: 20px;
-  list-style: disc;
-  display: grid;
-  gap: 6px;
-  color: var(--secondary);
-  line-height: 1.5;
-}
-.call-about-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--primary);
-  font-weight: 650;
 }
 /* Detail výzvy: ľavá karta rovnako vysoká ako pravá – dorovná to fotka (pravá karta ostáva bez zmeny). */
 @media (min-width: 901px) {
@@ -4113,5 +3988,60 @@ footer.site-footer a:hover {
     grid-area: links;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ---------- Prístupnosť: kontrast (WCAG AA 4,5 : 1) ---------- */
+.filter-pill {
+  color: #5e3b1f !important;
+}
+.filter-pill-label {
+  opacity: 1 !important;
+  color: #6b4a2e;
+}
+/* pomocný text pod poľami formulára (napr. „Napr. +421 …“) */
+.k-list-input .mt-1 {
+  color: #5f5a55 !important;
+}
+.k-list-input .mt-1,
+.k-list-input .mt-1 * {
+  opacity: 1 !important;
+  color: #5f5a55 !important;
+}
+/* Viditeľný fokus v poliach formulára: hnedá čiara pod poľom (aj pri ovládaní klávesnicou). */
+.k-list-input input:focus,
+.k-list-input textarea:focus {
+  box-shadow: inset 0 -2px 0 var(--primary) !important;
+}
+
+/* ---------- Prístupnosť: zaškrtávacie políčka a prepínače ovládateľné klávesnicou ----------
+   Konsta UI skrýva skutočný <input> (display: none), takže sa naň nedá dostať tabulátorom.
+   Necháme ho neviditeľný, ale dosiahnuteľný, a pri fokuse zvýrazníme nakreslené políčko. */
+.k-checkbox > input,
+.k-radio > input {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.k-checkbox > input:focus-visible + i,
+.k-radio > input:focus-visible + i {
+  outline: 3px solid rgba(139, 94, 52, 0.55);
+  outline-offset: 2px;
+}
+/* Prehľad po odoslaní: tlačidlá vpravo v karte (nie v strede) – nesmú sa roztiahnuť ako textová časť. */
+.call-cta > .cta-actions {
+  flex: 0 0 auto;
+  align-items: stretch;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .call-cta > .cta-actions {
+    align-items: stretch;
   }
 }

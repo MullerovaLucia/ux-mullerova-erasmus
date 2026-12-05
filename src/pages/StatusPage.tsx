@@ -85,7 +85,7 @@ export function StatusPage() {
                 </>
               ) : (
                 <>
-                  <b>{t("Fakulta ťa vybrala!", "The faculty has selected you!")}</b>
+                  <b>{t("Gratulujeme! Fakulta ťa vybrala.", "Congratulations! The faculty has selected you.")}</b>
                   <p>{t(`Partnerská škola: ${school}.`, `Partner school: ${school}.`)}</p>
                 </>
               )}

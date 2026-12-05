@@ -180,7 +180,7 @@ export function CallDetailPage() {
                 // Vzor / rada k dokumentu vpravo – rovnako ako v Prílohách
                 after={<DocHelp id={d.id} onSample={() => setSample(true)} />}
                 media={
-                  <Checkbox
+                  <Checkbox component="span"
                     checked={state.preparedDocs.includes(d.id)}
                     onChange={() => state.togglePreparedDoc(d.id)}
                   />

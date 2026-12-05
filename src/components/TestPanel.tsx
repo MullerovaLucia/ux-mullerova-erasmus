@@ -56,7 +56,7 @@ export function TestPanel() {
                 label
                 title={t(st[0], st[1])}
                 media={
-                  <Radio
+                  <Radio component="span"
                     name="sim-stage"
                     checked={s.simStage === i}
                     onChange={() => {
