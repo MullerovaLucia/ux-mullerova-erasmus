@@ -8,7 +8,7 @@ Autorka: Lucia Műllerová
 Dizajnový jazyk: [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines), implementovaný knižnicou [Konsta UI](https://konstaui.com) (téma iOS).
 Technológie: React 19, TypeScript, Vite, Tailwind CSS 4, Konsta UI, React Router.
 
-**Živá ukážka (bez inštalácie):** <https://ux-mullerova-erasmus.netlify.app>
+**Živá ukážka (bez inštalácie):** <https://ux-mullerova-erasmus.netlify.app> · **Video:** <https://youtu.be/AzcIkcdsPfA>
 
 <p align="center"><img src="docs/obrazky/00-nahlad.jpg" alt="Prehľad portálu na počítači a na mobile" width="860"></p>
 
@@ -57,7 +57,7 @@ Zostavenie produkčnej verzie: `npm run build` (výsledok v priečinku `dist`), 
 
 ## Videoprezentácia
 
-🎬 Video (max. 3 min, YouTube – neverejné): **DOPLNIŤ ODKAZ**
+🎬 Video (max. 3 min, YouTube – neverejné): **<https://youtu.be/AzcIkcdsPfA>**
 
 Obsah: hlavný scenár PP01, problémový scenár PS1 (a PS2), responzivita (počítač, tablet, mobil).
 
