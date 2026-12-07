@@ -140,9 +140,14 @@ export function TestPanel() {
             <ButtonListItem
               title={t("PS1 – Neplatný súbor v prílohách", "PS1 – Invalid attachment file")}
               onClick={() => {
+                // Čistý stav: rozpracovaná (neodoslaná) prihláška bez príloh, aby bolo vidno chybu pri nahrávaní.
                 s.setLoggedIn(true);
+                s.setSimStage(0);
+                s.setSubmitted(false);
                 s.setApplicationStarted(true);
-                go("/prihlaska/prilohy");
+                s.setDocuments({});
+                setOpen(false);
+                nav("/prihlaska/prilohy", { state: { ps1: true } });
               }}
             />
             <ButtonListItem

@@ -4595,3 +4595,64 @@ footer.site-footer a:hover {
     height: 28px;
   }
 }
+/* Tablet (prihlásenie pod sebou): SK | EN tiež hore v hnedej časti, biele */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1180px) and (orientation: portrait) {
+  .login-screen {
+    position: relative;
+  }
+  .login-panel {
+    position: static !important;
+  }
+  .login-language {
+    position: absolute !important;
+    top: 22px !important;
+    right: 28px !important;
+    z-index: 2;
+  }
+  .login-language button {
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+  .login-language button[aria-pressed="true"] {
+    color: #fff !important;
+  }
+  .login-language > span {
+    color: #fff;
+  }
+}
+/* Tablet (polovice pod sebou): hnedá aj biela časť v rovnakom stĺpci na stred, aby boli zarovnané */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1180px) and (orientation: portrait) {
+  .login-promo {
+    padding-inline: 32px !important;
+  }
+  .login-promo > div {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .login-promo .open-call {
+    width: 100%;
+  }
+  .login-panel {
+    padding-inline: 32px !important;
+  }
+  .login-form {
+    width: 100% !important;
+    max-width: 560px !important;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1180px) and (orientation: portrait) {
+  .login-promo .open-call {
+    max-width: none !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+}
+/* Pole s pomocným textom (napr. Telefónne číslo): čiara pri fokuse nesmie prekryť text „Napr. …“ */
+.k-list-input div:has(> input):has(+ div) {
+  margin-bottom: 0 !important;
+  padding-bottom: 2px;
+}
+.k-list-input div:has(> input) + div {
+  margin-top: 6px !important;
+}

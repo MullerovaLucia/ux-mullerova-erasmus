@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAppState, type UploadedDocument } from "../state/AppState";
 import { requiredDocuments } from "../data/mockData";
 import { Card, List, ListItem } from "konsta/react";
@@ -26,7 +26,14 @@ export function AttachmentsPage() {
   const { t } = useLang();
   const s = useAppState();
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const [pending, setPending] = useState<PendingFile | null>(null);
+  const location = useLocation();
+  // PS1 z Testovacieho režimu: hneď sa otvorí náhľad neplatného súboru certifikat.h (12 MB) pri jazykovom osvedčení.
+  // Po „Áno, nahrať“ sa ukáže chyba – rovnako ako keby študent vybral zlý súbor sám.
+  const [pending, setPending] = useState<PendingFile | null>(() =>
+    (location.state as { ps1?: boolean } | null)?.ps1
+      ? { key: "language", name: "certifikat.h", size: "12 MB", invalid: true, ext: "h", tooBigMb: 12 }
+      : null,
+  );
   const [fileError, setFileError] = useState<PendingFile | null>(null);
   // Otvorená ukážka (motivačný list / študijný plán).
   const [sample, setSample] = useState<"motivation" | null>(null);
@@ -57,6 +64,8 @@ export function AttachmentsPage() {
     if (pending.invalid) {
       setFileError(pending);
       setPending(null);
+      // chybový riadok môže byť nižšie na stránke – posunieme ho do zorného poľa
+      setTimeout(() => document.querySelector(".upload-error")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
       return;
     }
     s.setDocuments({
