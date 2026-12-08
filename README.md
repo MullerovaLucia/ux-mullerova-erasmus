@@ -1,14 +1,11 @@
 # Erasmus+ TUKE – portál pre študentov FEI
 
 Interaktívny prototyp webového portálu, cez ktorý sa študent FEI TUKE prihlási na Erasmus+ študijný pobyt a po nominácii si dohodne predmety (Learning Agreement).
-Vypracované v rámci predmetu UX (3. odovzdávka – funkčný prototyp v Reacte).
-
-Autorka: Lucia Műllerová
 
 Dizajnový jazyk: [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines), implementovaný knižnicou [Konsta UI](https://konstaui.com) (téma iOS).
 Technológie: React 19, TypeScript, Vite, Tailwind CSS 4, Konsta UI, React Router.
 
-**Živá ukážka (bez inštalácie):** <https://ux-mullerova-erasmus.netlify.app> · **Video:** <https://youtu.be/AzcIkcdsPfA>
+**Živá ukážka (bez inštalácie):** <https://ux-mullerova-erasmus.netlify.app>
 
 <p align="center"><img src="docs/obrazky/00-nahlad.jpg" alt="Prehľad portálu na počítači a na mobile" width="860"></p>
 
@@ -57,7 +54,7 @@ Zostavenie produkčnej verzie: `npm run build` (výsledok v priečinku `dist`), 
 
 ## Videoprezentácia
 
-🎬 Video (max. 3 min, YouTube – neverejné): **<https://youtu.be/AzcIkcdsPfA>**
+
 
 Obsah: hlavný scenár PP01, problémový scenár PS1 (a PS2), responzivita (počítač, tablet, mobil).
 
@@ -65,7 +62,6 @@ Obsah: hlavný scenár PP01, problémový scenár PS1 (a PS2), responzivita (po�
 
 ## Reflexia
 
-> ✏️ *Návrh pripravený podľa toho, čo sa počas práce reálne udialo. Prečítaj, uprav a prepíš vlastnými slovami – reflexia sa hodnotí (2 body) a má byť tvoja.*
 
 **Výsledok a najdôležitejšie zmeny oproti digitálnemu prototypu:**
 Funkčný prototyp pokrýva povinné scenáre PP01, PS1 a PS2 a navyše PP02 (Learning Agreement) a PS3 (zmena predmetov počas mobility). Oproti digitálnemu prototypu v2 je celé rozhranie postavené na Konsta UI podľa Apple HIG, má skutočných 64 partnerských škôl FEI s mapou, prepínač SK / EN, časti prihlášky v ľubovoľnom poradí, skutočný náhľad nahratých súborov, PDF prihlášky aj Learning Agreementu a je prispôsobené pre mobil a tablet.
@@ -78,7 +74,7 @@ Funkčný prototyp pokrýva povinné scenáre PP01, PS1 a PS2 a navyše PP02 (Le
 **Ktorý problém zostal nevyriešený:**
 - Údaje sú len lokálne – po obnovení stránky sa stav prihlášky aj Learning Agreementu stratí a ponuka predmetov partnerskej školy je ukážková.
 - Nesúlad v počte kreditov: FAQ TUKE uvádza minimum 16 kreditov za semester, postup FEI 15 – treba overiť u koordinátora.
-- Hotový prototyp som zatiaľ netestovala s používateľmi, zmeny sú overené len mnou, automatickým auditom a testom klávesnicou.
+- Hotový prototyp som zatiaľ netestovala s používateľmi, zmeny sú overené len mnou, 
 
 **Čo by som testovala alebo zmenila v ďalšej iterácii:**
 - Otestovať PP02 a PS3 s používateľmi – či rozumejú „Pokryté: X z 30 kreditov“ a výberu vlastného predmetu.
@@ -89,7 +85,6 @@ Funkčný prototyp pokrýva povinné scenáre PP01, PS1 a PS2 a navyše PP02 (Le
 
 ## Deklarácia použitia generatívnej AI
 
-> ✏️ *Návrh – skontroluj, či sedí, a uprav podľa seba.*
 
 - **Použitie AI:** Áno
 - **Nástroje:** Figma Make, Claude (Anthropic)
@@ -192,16 +187,16 @@ docs/obrazky/            snímky obrazoviek pre README
 ### Responzivita a prístupnosť
 
 - Overené šírky: 390 px (mobil), 768 a 1024 px (tablet), 1280 a 1440 px (počítač) – bez pretekania obsahu; na mobile spodná lišta kariet, karty pod sebou, hlavné tlačidlá cez celú šírku.
-- Automatický audit [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2 AA) na 15 stránkach: 0 chýb.
+- AI mi otestovalo automatický audit [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2 AA) na 15 stránkach: 0 chýb.
 - Scenáre PP01, PS1 a PS2 prejdené len klávesnicou: viditeľný fokus, okná sa zatvárajú klávesom Esc a fokus sa vracia späť.
 
 ### Testovanie hotového prototypu
 
-Používateľské testovanie implementovaného prototypu zatiaľ nebolo vykonané (podľa zadania je dobrovoľné). Návrh úloh pre ďalšiu iteráciu je vo FigJame v hlavnej sekcii 3. odovzdávky.
+
 
 ### Zdroje
 
-- Fotografie: vlastné fotografie autorky (bez metadát).
+- Fotografie: vlastné fotografie autorky
 - Zoznam partnerských škôl FEI: [info.erasmus.tuke.sk](https://info.erasmus.tuke.sk/agreements/fei/student) (stav 4. 12. 2026).
 - Mapa Európy: [Natural Earth](https://www.naturalearthdata.com) cez [world-atlas](https://github.com/topojson/world-atlas) (public domain).
 - Vlajky: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
